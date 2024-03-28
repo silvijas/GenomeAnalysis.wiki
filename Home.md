@@ -5,7 +5,7 @@ Aim is to reproduce the results of the research paper "RNA-seq and Tn-seq reveal
 ## Analysis Workflow
 | Order | Analysis                              | Software     | Input file type      | Output file type      | Deadline |
 |-------|---------------------------------------|--------------|----------------------|-----------------------|----------|
-| 1.    | Reads Quality Check                    | FastQC       | _.fastq.gz_          | _.html_, _.zip_       | 8.4.     |
+| 1.    | Reads Quality Check                   | FastQC       | _.fastq.gz_          | _.html_, _.zip_       | 8.4.     |
 | 2.    | Reads pre-processing                  | Trimmomatic  | _.fastq.gz_          | _.fq.gz_              | 8.4.     |
 | 3.    | Reads Quality Check (after trimming)  | FastQC       | _.fastq.gz_          | _.html_, _.zip_       | 8.4.     |
 | 4.    | PacBio genome assembly                | Flye         | _.fastq.gz_          | _.fasta_              | 8.4.     |
@@ -25,6 +25,14 @@ Aim is to reproduce the results of the research paper "RNA-seq and Tn-seq reveal
 Explanation of steps noted above.
 
 **Read Quality Control**
+
+Step 1. Perform Quality Control of Illumina reads with FastQC.
+
+Step 2. Perform trimming (pre-processing) of Illumina reads with Trimmomatic.
+Flag for pair-end reads.
+
+Step 3. Perform Quality Control on results from step 2.
+
 
 **Read Pre-processing**
 
