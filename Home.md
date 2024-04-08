@@ -24,7 +24,7 @@ Aim is to reproduce the results of the research paper "RNA-seq and Tn-seq reveal
 
 Explanation of steps noted above.
 
-**Read Quality Control**
+**Read Quality Control and Pre-processing**
 
 Step 1. Perform Quality Control of Illumina reads with FastQC.
 
@@ -34,6 +34,25 @@ Flag for pair-end reads.
 Step 3. Perform Quality Control on results from step 2.
 
 
-**Read Pre-processing**
+**Genome assembly**
+Step 4. Flye genome assembly
+
+Flye version used is 2.9.1.
+Arguments used : 
+- --pacbio-raw : Indicates that the input reads are raw PacBio reads.
+- --out-dir : The directory where Flye will write its output. 
+- --treads : The number of CPU threads to use, which speeds up the assembly process, 4 threads were used.
+
+Based on [documentation](https://gensoft.pasteur.fr/docs/Flye/2.9/USAGE.html) [Parameter descriptions section] genome size is no longer required as input and minimum overlap length is chosen based on the length distribution of N90 reads.
+
+From the output : 
+- Total read length: 541755197
+- Reads N50/N90: 6854/2688
+- Minimum overlap set to 3000
+
+The output directory contains several files, including the assembly graph and the final assembly sequences.
+- assembly.fasta :: assembled genome, contains contigs and possibly scaffolds.
+- assembly_graph :: Represents connectivity of contigs with the assembled genome. It is a visual and data representation of how different reads are linked together base on overlaps found during the assembly process.
+- assembly_info.txt :: Provides additional information about contigs, it is tab-delimited table. Contains following columns length, coverage, circular, repetitive, multiplicity, alternative group and graph path.
 
 
