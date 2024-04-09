@@ -11,8 +11,8 @@ Aim is to reproduce the results of the research paper "RNA-seq and Tn-seq reveal
 | 4.    | PacBio genome assembly                | Flye         | _.fastq.gz_          | _.fasta_              | 8.4.     |
 | 5.    | PacBio genome assembly                | Canu         | _.fastq.gz_          | _.fasta_              | 12.4.    |
 | 6.    | Illumina and Nanopore assembly        | Spades       | _.fasta.gz_, _.fq.gz_| _.fasta_              | 12.4.    |
-| 7.    | Evaluation of assemblies              | MUMmerplot   |                      | _.png_                | 16.4.    |
-| 8.    | Correction of assemblies              |              |                      |                       | 16.4.    |
+| 7.    | Correction of assemblies              | Pilon        |                      | _.png_                | 16.4.    |
+| 8.    | Evaluation of assemblies              | MUMmerplot   |                      |                       | 16.4.    |
 | 9.    | Synteny comparison                    | Blast        |                      |                       | 18.4.    |
 | 10.   | Annotations                           | Prokka       |                      |                       | 25.4.    |
 | 11.   | Mapping/Aligning                      | BWA          |                      | _.bam_                | 2.5.     |
