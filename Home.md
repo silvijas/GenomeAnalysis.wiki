@@ -109,8 +109,6 @@ Version used is 1.24.
 
 ### Genome assembly evaluation 
 
-
-
 Step 7. **[QUAST](https://quast.sourceforge.net/docs/manual.html)** - Quality Assessment Tool for Genome Assemblies.
 
 A tool used to evaluate assemblies by computing and analyzing multiple metrics, even though it does not require a reference genome it will be provided as it improves the assessment.
@@ -127,13 +125,89 @@ Some of the output files :
 * _report.txt_ :: A summary of the most important metrics
 * _report.html_ :: An interactive HTML version of the report.
 
-Spades : 
+Interpretation :
+
+Pilon: 
 ![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/2807aa35-4e4f-44d8-8a3d-2f1e26bcc5a2)
 
-Pilon : 
+Spades: 
 ![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/1ef58ccd-6ccf-4413-b72c-afa43d267671)
 
-Based on the metrics
+Based on the metrics Spades assembly : 
+- has higher N50 value, indicating longer contiguous sequences in the assembly
+- has largest contig in the assembly
+- the number of misassemblies is slightly lower
+
+Total length of both assemblies is roughly equivalent to the reference length, which suggest that both assemblies have good coverage of the genome.
+
+The GC content of both assemblies is very close to the reference GC content which is good and suggests that there are no major biases in base composition in either assembly.
+
+Based on everything mentioned above, further analysis will be done with the genome assembled with Spades (hybrid approach).
+
+
+### Synteny Comparison
+
+Synteny refers to the conservation of block of order within two sets of chromosome that are being compared with each other.
+
+Step 8: **[BLAST](https://www.ncbi.nlm.nih.gov/books/NBK279690/)** - Basic Local Alignment Search Tool
+
+We are looking to find regions in assembly that are similar to regions in the reference genome, and in the same order. Comparing syntenic regions helps identify conserved and variable genomic elements. Conserved elements suggest essential functions that have been maintained through evolution, while variable regions might indicate adaptations to specific niches or environments, or the acquisition of new traits like antibiotic resistance. 
+
+In the following line of code two genomes will be compared with blastn (as it will be nucleotide-nucleotide comparison).
+
+`ODir=~/GenomeAnalysis/analysis/08_Synteny`
+`REF=~/GenomeAnalysis/data/REF/GCF_009734005.1_ASM973400v2_genomic.fna.gz`
+`ASM=~/GenomeAnalysis/analysis/04_Spades/contigs.fasta`
+
+`blastn -query $ASM -subject <(gunzip -c $REF) -outfmt 6 -out "${ODir}/spades_blast.out"`
+
+
+Arguments : 
+* `-query` :: Spades genome assembly
+* `-subject` :: reference sequence, as it needs to be in the .fasta format decompression is done with `gunzip -c`.
+* `-outfmt` 6 :: output will be tabular
+* `-out` :: File where blast will write output.
+
+Columns of output file : 
+   1.  qseqid      query or source (gene) sequence id
+   2.  sseqid      subject or target (reference genome) sequence id
+   3.  pident      percentage of identical positions
+   4.  length      alignment length (sequence overlap)
+   5.  mismatch    number of mismatches
+   6.  gapopen     number of gap openings
+   7.  qstart      start of alignment in query
+   8.  qend        end of alignment in query
+   9.  sstart      start of alignment in subject
+  10.  send        end of alignment in subject
+  11.  evalue      [expect value](https://www.metagenomics.wiki/tools/blast/evalue)
+  12.  bitscore    [bit score](https://www.metagenomics.wiki/tools/blast/evalue)
+If necessary output columns can be [defined](https://www.metagenomics.wiki/tools/blast/blastn-output-format-6) also.
+
+** Visualization of synteny ** is done with Artemis Comparison Tool = [ACT](https://sanger-pathogens.github.io/Artemis/ACT/)
+
+
+### Annotation 
+
+
+
+Step 9: **[PROKKA](https://github.com/tseemann/prokka#invoking-prokka)** 
+
+`ODir=~/GenomeAnalysis/analysis/09_Prokka`
+`ASM=~/GenomeAnalysis/analysis/04_Spades/contigs.fasta`
+
+`prokka --outdir $ODir --force --prefix spades_prokka \`
+       `--genus Enterococcus --species faecium --strain E745 \`
+       `--kingdom Bacteria --gram pos \`
+       `$ASM`
+
+Arguments :
+* General 
+** `--outdir` :: output directory
+** `--force` :: force overwriting existing output directory
+* `--prefix` :: filename output prefix
+* `--genus` :: Genus name
+* `--species` :: Species name
+* `--strain` :: 
 
 
 
