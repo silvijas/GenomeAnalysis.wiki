@@ -24,7 +24,7 @@ Aim is to reproduce the results of the research paper "RNA-seq and Tn-seq reveal
 
 Explanation of steps noted above.
 
-**Read Quality Control and Pre-processing**
+### Read Quality Control and Pre-processing
 
 Step 1. Perform Quality Control of Illumina reads with FastQC.
 
@@ -33,8 +33,7 @@ Flag for pair-end reads.
 
 Step 3. Perform Quality Control on results from step 2.
 
-
-**Genome assembly**
+### Genome assembly
 Step 4. Flye genome assembly
 
 Flye version used is 2.9.1.
@@ -56,3 +55,29 @@ The output directory contains several files, including the assembly graph and th
 - assembly_info.txt :: Provides additional information about contigs, it is tab-delimited table. Contains following columns length, coverage, circular, repetitive, multiplicity, alternative group and graph path.
 
 
+Step 5. [SPAdes](https://github.com/ablab/spades) Genome Assembler
+
+An open source tool for de novo assembly, initially designed for single cell and multi-cells bacterial data sets.
+
+With following command SPAdes will assemble a genome using pair-end Illumina reads and long-read sequencing data from PacBio.
+
+Arguments : 
+* -1 and -2 :: Paths to the compressed FASTQ files with forwards reads and reverse reads from Illumina sequencing, respectively.
+* --pacbio :: Flag that specify that long reads from PacBio sequencing will be used as supplementary data.
+* -o :: Path to the output directory.
+
+Some the output files : 
+* _contigs.fasta_ :: File that contains assembled contigs (sequences of DNA that were assembled from the reads, 
+ longer than the original reads and represent contiguous sequences of the genome).
+* _scaffolds.fasta_ :: Scaffolds are contigs that have been connected together with gaps (that are typically filled with series of 'N' characters, represent the regions where the exact sequence is unknown) between them to represent longer sequences of the genome.
+
+### Genome assembly improvements 
+
+Step 6. Pilon
+
+
+### Genome assembly evaluation 
+
+
+
+Step 7. 
