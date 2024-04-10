@@ -55,11 +55,11 @@ The output directory contains several files, including the assembly graph and th
 - assembly_info.txt :: Provides additional information about contigs, it is tab-delimited table. Contains following columns length, coverage, circular, repetitive, multiplicity, alternative group and graph path.
 
 
-Step 5. [SPAdes](https://github.com/ablab/spades) Genome Assembler
+Step 5. **[SPAdes](https://github.com/ablab/spades) Genome Assembler**
 
-An open source tool for de novo assembly, initially designed for single cell and multi-cells bacterial data sets.
+An open source tool for de novo assembly, initially designed for single cell and multi-cells bacterial data sets. 
 
-With following command SPAdes will assemble a genome using pair-end Illumina reads and long-read sequencing data from PacBio.
+With following command SPAdes will provide hybrid assemble of a genome using short pair-end Illumina reads and long-read sequencing data from PacBio.
 
 Arguments : 
 * -1 and -2 :: Paths to the compressed FASTQ files with forwards reads and reverse reads from Illumina sequencing, respectively.
@@ -71,13 +71,71 @@ Some the output files :
  longer than the original reads and represent contiguous sequences of the genome).
 * _scaffolds.fasta_ :: Scaffolds are contigs that have been connected together with gaps (that are typically filled with series of 'N' characters, represent the regions where the exact sequence is unknown) between them to represent longer sequences of the genome.
 
-### Genome assembly improvements 
+### Flye genome assembly improvements 
 
-Step 6. Pilon
+In order to improve a genome assembly using Pilon with Illumina paired-end reads, the first step is to align these reads to the Flye assembly of the PacBio reads [created in the step 4] and create a BAM file.
+BAM file will provide a reference for Pilot to know where the Illumina reads map onto the Flye assembly, and these information will be used to make corrections that will improve the quality of the final assembly.
+
+Function _mem_, from BWA [version 0.7.17], was used for mapping Illumina reads onto assembly fasta. It provides SAM file as output.
+
+...
+
+SAMtools [version 1.19] is used to : 
+- `view` :: convert SAM file to BAM format
+- `sort` :: sorts BAM file (as Pilon require sorted BAM file)
+- `index` :: creates an index for the sorted BAM file which allows for rapid access to parts of the BAM file (required my Pilon)
+
+...
+
+Step 6. **Pilon**
+
+A software tool used for improving the accuracy of genome assembly. Pilon operates by comparing the provided genome assembly against the aligned reads, identified discrepancies will might indicate errors in the assembly, among them are base substitutions, small insertions and deletions, larger structural errors..
+It corrects the assembly to be more representative of the true genome sequence.
+
+With the following command Pilon will polish a genome assembly using Illumina sequencing data in order to improve quality and accuracy of the assembly.
+
+...
+
+Arguments : 
+* -- genome :: Path to the genome sequence that we want to correct.
+* -- frags :: Path to the bam file containing fragment paired-end alignments, aligned to the -- genome argument using bwa tools.
+* -- output :: Sets the prefix for output files.
+* -- outdir :: Specifies the directory for output files.
+
+Output file _pilon.fasta_ is revised version of the input genome assembly.
+
+Version used is 1.24.
 
 
 ### Genome assembly evaluation 
 
 
 
-Step 7. 
+Step 7. **[QUAST](https://quast.sourceforge.net/docs/manual.html)** - Quality Assessment Tool for Genome Assemblies.
+
+A tool used to evaluate assemblies by computing and analyzing multiple metrics, even though it does not require a reference genome it will be provided as it improves the assessment.
+
+[NCBI](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_009734005.1/) ReqSeq assembly is used (as it is curated database) and file format [_.fna.gz_](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/009/734/005/GCF_009734005.1_ASM973400v2/) is our reference genome sequence.
+
+Arguments :
+* -r :: Reference genome
+* -o :: Path to the output directory
+* --threads
+* --gene-finding :: Assumes that genome is prokaryotic, hence, it applies GeneMarkS for gene finding.
+
+Some of the output files : 
+* _report.txt_ :: A summary of the most important metrics
+* _report.html_ :: An interactive HTML version of the report.
+
+Spades : 
+![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/2807aa35-4e4f-44d8-8a3d-2f1e26bcc5a2)
+
+Pilon : 
+![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/1ef58ccd-6ccf-4413-b72c-afa43d267671)
+
+Based on the metrics
+
+
+
+
+
