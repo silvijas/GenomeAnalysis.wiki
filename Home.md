@@ -186,11 +186,15 @@ If necessary output columns can be [defined](https://www.metagenomics.wiki/tools
 ** Visualization of synteny ** is done with Artemis Comparison Tool = [ACT](https://sanger-pathogens.github.io/Artemis/ACT/)
 
 
-### Annotation 
+### Genome Annotation 
 
+It is the process of identifying the locations of genes and all of the coding regions in a genome, determining what those genes do and labelling them with useful information.
 
+An annotation consist of series of features (such as genes, regulatory elements, gene function, other genomic elements) and their locations on the genome.
 
 Step 9: **[PROKKA](https://github.com/tseemann/prokka#invoking-prokka)** 
+
+A software tool for the rapid annotation of prokaryotic genomes.
 
 `ODir=~/GenomeAnalysis/analysis/09_Prokka`
 `ASM=~/GenomeAnalysis/analysis/04_Spades/contigs.fasta`
@@ -202,13 +206,22 @@ Step 9: **[PROKKA](https://github.com/tseemann/prokka#invoking-prokka)**
 
 Arguments :
 * General 
-** `--outdir` :: output directory
-** `--force` :: force overwriting existing output directory
-* `--prefix` :: filename output prefix
-* `--genus` :: Genus name
-* `--species` :: Species name
-* `--strain` :: 
+* `--outdir` output directory
+* `--force` force overwriting existing output directory
+* `--prefix` filename output prefix
+* `--genus` Genus name
+* `--species` Species name
+* `--strain` Strain name
+* `--kingdom` 
+* `--gram` can be positive pr negative
+* Path to fasta file of assembly. 
 
+Some of the output files : 
+* `.gff` Annotated genome that contains sequence and annotation data.
+* `.fna` Fasta file of the input contig sequences
+* `.faa` Fasta file of the translated protein sequences
+* `.txt` Statistics relating to the annotated features found.
+* `.tsv` Tab-separated file of all features : locus_tag, ftype, len_bp, gene, EC_number, COG, product
 
 
 
