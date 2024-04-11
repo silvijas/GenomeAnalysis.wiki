@@ -225,4 +225,28 @@ Some of the output files :
 
 
 
+### Expression analysis
+
+In order to do expression analysis we need to map RNA-Seq data to assembled genome (final output file _sorted.bam), count the reads that map to each gene or feature in our annotated genome (with HTSeq) and then perform differential expression analysis (with DESeq2 in R).
+
+Step 10: **RNA reads mapping**  
+
+In order to align RNA-Seq data first step was to index the assembled genome.
+
+RNA-Seq data contained paired and single reads, I have used paired reads as I understood from the paper that it is what they used.
+For every sample following functions were performed :
+`bwa mem -t 8 $ASMB $ILL1 $ILL2 > ${prefix}.sam`
+`samtools view  ${prefix}.sam        -bo ${prefix}.bam`
+`samtools sort  ${prefix}.bam        -o  ${prefix}_sorted.bam`
+`samtools index ${prefix}_sorted.bam -o  ${prefix}_sorted.bai`
+
+
+Step 11: **[HTSeq](https://htseq.readthedocs.io/en/release_0.9.1/count.html#count)- Read count**
+
+
+
+Step 12: **[DESeq2](https://bioc.ism.ac.jp/packages/2.14/bioc/vignettes/DESeq2/inst/doc/beginner.pdf) - Expression analysis**
+
+
+
 
