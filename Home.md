@@ -243,10 +243,13 @@ For every sample following functions were performed :
 
 Step 11: **[HTSeq](https://htseq.readthedocs.io/en/release_0.9.1/count.html#count)- Read count**
 
-
+[htseq-count](https://htseq.readthedocs.io/en/master/htseqcount.html)
 
 Step 12: **[DESeq2](https://bioc.ism.ac.jp/packages/2.14/bioc/vignettes/DESeq2/inst/doc/beginner.pdf) - Expression analysis**
 
 
+Step 13: TnSeq
 
+Step 14: [https://busco.ezlab.org/busco_userguide.html#command-line-options](Busco)
+[Busco - database](https://busco-data.ezlab.org/v5/data/lineages/)
 
