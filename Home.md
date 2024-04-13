@@ -39,9 +39,9 @@ Step 4. Flye genome assembly
 
 Flye version used is 2.9.1.
 Arguments used : 
-- --pacbio-raw : Indicates that the input reads are raw PacBio reads.
-- --out-dir : The directory where Flye will write its output. 
-- --treads : The number of CPU threads to use, which speeds up the assembly process, 4 threads were used.
+- `--pacbio-raw` : Indicates that the input reads are raw PacBio reads.
+- `--out-dir` : The directory where Flye will write its output. 
+- `--treads` : The number of CPU threads to use, which speeds up the assembly process, 4 threads were used.
 
 Based on [documentation](https://gensoft.pasteur.fr/docs/Flye/2.9/USAGE.html) [Parameter descriptions section] genome size is no longer required as input and minimum overlap length is chosen based on the length distribution of N90 reads.
 
@@ -98,10 +98,10 @@ With the following command Pilon will polish a genome assembly using Illumina se
 ...
 
 Arguments : 
-* -- genome :: Path to the genome sequence that we want to correct.
-* -- frags :: Path to the bam file containing fragment paired-end alignments, aligned to the -- genome argument using bwa tools.
-* -- output :: Sets the prefix for output files.
-* -- outdir :: Specifies the directory for output files.
+* `-- genome` :: Path to the genome sequence that we want to correct.
+* `-- frags` :: Path to the bam file containing fragment paired-end alignments, aligned to the -- genome argument using bwa tools.
+* `-- output` :: Sets the prefix for output files.
+* `-- outdir` :: Specifies the directory for output files.
 
 Output file _pilon.fasta_ is revised version of the input genome assembly.
 
@@ -251,6 +251,45 @@ Step 12: **[DESeq2](https://bioc.ism.ac.jp/packages/2.14/bioc/vignettes/DESeq2/i
 
 Step 13: TnSeq
 
-Step 14: [https://busco.ezlab.org/busco_userguide.html#command-line-options](Busco)
-[Busco - database](https://busco-data.ezlab.org/v5/data/lineages/)
+
+
+
+
+
+
+
+### Additional steps
+
+#### Genome evaluation with BUSCO
+
+Both genome assembly were additionally evaluated with tool BUSCO.
+
+
+
+Step 16: [https://busco.ezlab.org/busco_userguide.html#command-line-options](Busco)
+
+Benchmarking Universal Single-Copy Orthologs is a tool that assess the quality of genome assemblies, annotated genes and transcriptomes by measuring the completeness of these sequences based on expected gene content (in terms of the presence and completeness of orthologous genes that have been identified as being nearly universally present in a given taxon).
+
+`source $AUGUSTUS_CONFIG_COPY`  Configuration of augustus gene predictor.
+
+`S_ASS=~/GenomeAnalysis/analysis/04_Spades/contigs.fasta`
+`P_ASS=~/GenomeAnalysis/analysis/06_Pilon/pilon.fasta`
+
+`busco -i $S_ASS -o busco_spades -l $BUSCO_LINEAGE_SETS/bacteria -m genome -c 8 -f`
+`busco -i $P_ASS -o busco_pilon  -l $BUSCO_LINEAGE_SETS/bacteria -m genome -c 8 -f`
+
+Arguments : 
+- `-i` Defines the input file, in this case _.fasta_ file of assembled genome.
+- `-o` Short name of analysis that will be used for labelling output folders and files.
+- `-l` Name of the BUSCO lineage dataset.
+- `-m` Mode of assessment.
+- `-c` Number of threads.
+- `-f` Force option that will overwrite files if they already exist.
+
+Busco produced several output directories and files. Amongst them most interesting are log files and reports.
+
+High percentage of "Complete" indicates a more complete and accurate assembly.
+Lower percentage of "Fragmented" or high numbers of "Missing" might indicate problems with the assembly.
+![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/ac576bc3-2a92-4be1-9394-074a31642e6b)
+![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/4164ab8a-6304-451d-8dbd-a2439b027d07)
 
