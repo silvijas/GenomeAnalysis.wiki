@@ -5,20 +5,20 @@ Aim is to reproduce the results of the research paper "RNA-seq and Tn-seq reveal
 ## Analysis Workflow
 | Order | Analysis                              | Software     | Input file type      | Output file type      | Deadline | Done   |
 |-------|---------------------------------------|--------------|----------------------|-----------------------|----------|--------|
-| 1.    | Reads Quality Check                   | FastQC       | _.fastq.gz_          | _.html_, _.zip_       | 8.4.     | 08.04. |
-| 2.    | Reads pre-processing                  | Trimmomatic  | _.fastq.gz_          | _.fq.gz_              | 8.4.     | 08.04. |
-| 3.    | Reads Quality Check (after trimming)  | FastQC       | _.fastq.gz_          | _.html_, _.zip_       | 8.4.     | 08.04. |
-| 4.    | PacBio genome assembly                | Flye         | _.fastq.gz_          | _.fasta_              | 8.4.     | 09.04. |
-| 5.    | Illumina and Nanopore genome assembly | Spades       | _.fasta.gz_, _.fq.gz_| _.fasta_              | 12.4.    | 09.04. |
-| 6.    | Correction of assemblies              | Pilon        | _.fasta_, _.bam_     | _.fasta_              | 16.4.    | 09.04. |
-| 7.    | Evaluation of assemblies              | Quast        | _.fasta_, _.fna_     | _.pdf_, _.html_...    | 16.4.    | 10.04. |
-| 8.    | Evaluation of assemblies              | BUSCO        | _.fasta_, _.fna_     | _.txt_, _.tsv_ ...    | 18.4.    | 12.04. |
-| 9.    | Synteny comparison                    | Blast        | _.fasta_, _.fna_     | _.png_, _.out_        | 18.4.    | 10.04. |
-| 10.   | Annotations                           | Prokka       | _.fasta_             | _.gff_,               | 25.4.    | 10.04. |
-| 11.   | Mapping/Aligning RNA reads            | BWA          | _.fasta_             | _.bam_, _.bai_ ...    | 2.5.     | 11.04. |
-| 12.   | Counting RNA reads                    | HTseq        | _.gff_, _.bam        | _.readcount.txt_      | 2.5.     | 12.04. |
-| 13.   | Differential expression               | DESeq2       | _.readcount.txt_     | _.png_                | 6.5.     | 14.04. |
-| 14.   | Mapping/Aligning Tn  reads            | BWA          | _.fasta_             | _.bam_, _.bai_        | 6.5.     | 12.04. |
+| 1.    | Reads Quality Check                   | FastQC       | _.fastq.gz_          | _.html_, _.zip_       | 08.04.   | 08.04. |
+| 2.    | Reads pre-processing                  | Trimmomatic  | _.fastq.gz_          | _.fq.gz_              | 08.04.   | 08.04. |
+| 3.    | Reads Quality Check (after trimming)  | FastQC       | _.fastq.gz_          | _.html_, _.zip_       | 08.04.   | 08.04. |
+| 4.    | PacBio genome assembly                | Flye         | _.fastq.gz_          | _.fasta_              | 08.04.   | 09.04. |
+| 5.    | Illumina and Nanopore genome assembly | Spades       | _.fasta.gz_, _.fq.gz_| _.fasta_              | 12.04.   | 09.04. |
+| 6.    | Correction of assemblies              | Pilon        | _.fasta_, _.bam_     | _.fasta_              | 16.04.   | 09.04. |
+| 7.    | Evaluation of assemblies              | Quast        | _.fasta_, _.fna_     | _.pdf_, _.html_...    | 16.04.   | 10.04. |
+| 8.    | Evaluation of assemblies              | BUSCO        | _.fasta_, _.fna_     | _.txt_, _.tsv_ ...    | 18.04.   | 12.04. |
+| 9.    | Synteny comparison                    | Blast        | _.fasta_, _.fna_     | _.png_, _.out_        | 18.04.   | 10.04. |
+| 10.   | Annotations                           | Prokka       | _.fasta_             | _.gff_,               | 25.04.   | 10.04. |
+| 11.   | Mapping/Aligning RNA reads            | BWA          | _.fasta_             | _.bam_, _.bai_ ...    | 02.05.   | 11.04. |
+| 12.   | Counting RNA reads                    | HTseq        | _.gff_, _.bam        | _.readcount.txt_      | 02.05.   | 12.04. |
+| 13.   | Differential expression               | DESeq2       | _.readcount.txt_     | _.png_                | 06.05.   | 14.04. |
+| 14.   | Mapping/Aligning Tn  reads            | BWA          | _.fasta_             | _.bam_, _.bai_        | 06.05.   | 12.04. |
 
 
 ## Methods
