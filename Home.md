@@ -82,9 +82,9 @@ Function _mem_, from BWA [version 0.7.17], was used for mapping Illumina reads o
 ...
 
 SAMtools [version 1.19] is used to : 
-- `view` :: convert SAM file to BAM format
-- `sort` :: sorts BAM file (as Pilon require sorted BAM file)
-- `index` :: creates an index for the sorted BAM file which allows for rapid access to parts of the BAM file (required my Pilon)
+- `view` convert SAM file to BAM format
+- `sort` sorts BAM file (as Pilon require sorted BAM file)
+- `index` creates an index for the sorted BAM file which allows for rapid access to parts of the BAM file (required my Pilon)
 
 ...
 
@@ -98,10 +98,10 @@ With the following command Pilon will polish a genome assembly using Illumina se
 ...
 
 Arguments : 
-* `-- genome` :: Path to the genome sequence that we want to correct.
-* `-- frags` :: Path to the bam file containing fragment paired-end alignments, aligned to the -- genome argument using bwa tools.
-* `-- output` :: Sets the prefix for output files.
-* `-- outdir` :: Specifies the directory for output files.
+* `-- genome` Path to the genome sequence that we want to correct.
+* `-- frags` Path to the bam file containing fragment paired-end alignments, aligned to the -- genome argument using bwa tools.
+* `-- output` Sets the prefix for output files.
+* `-- outdir` Specifies the directory for output files.
 
 Output file _pilon.fasta_ is revised version of the input genome assembly.
 
@@ -117,14 +117,14 @@ A tool used to evaluate assemblies by computing and analyzing multiple metrics, 
 [NCBI](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_009734005.1/) ReqSeq assembly is used (as it is curated database) and file format [_.fna.gz_](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/009/734/005/GCF_009734005.1_ASM973400v2/) is our reference genome sequence.
 
 Arguments :
-* -r :: Reference genome
-* -o :: Path to the output directory
-* --threads
-* --gene-finding :: Assumes that genome is prokaryotic, hence, it applies GeneMarkS for gene finding.
+* `-r` Reference genome
+* `-o` Path to the output directory
+* `--threads`
+* `--gene-finding` Assumes that genome is prokaryotic, hence, it applies GeneMarkS for gene finding.
 
 Some of the output files : 
-* _report.txt_ :: A summary of the most important metrics
-* _report.html_ :: An interactive HTML version of the report.
+* `report.txt` A summary of the most important metrics
+* `report.html` An interactive HTML version of the report.
 
 Interpretation :
 
@@ -164,10 +164,10 @@ In the following line of code two genomes will be compared with blastn (as it wi
 
 
 Arguments : 
-* `-query` :: Spades genome assembly
-* `-subject` :: reference sequence, as it needs to be in the .fasta format decompression is done with `gunzip -c`.
-* `-outfmt` 6 :: output will be tabular
-* `-out` :: File where blast will write output.
+* `-query` Spades genome assembly
+* `-subject` reference sequence, as it needs to be in the `.fasta` format decompression is done with `gunzip -c`.
+* `-outfmt 6` output will be tabular
+* `-out` file where blast will write output.
 
 Columns of output file : 
    1.  qseqid      query or source (gene) sequence id
@@ -226,7 +226,7 @@ Some of the output files :
 
 
 
-### Expression analysis
+### Differential expression analysis between rich medium and heat-inactivated serum conditions
 
 In order to do expression analysis we need to map RNA-Seq data to assembled genome (final output file _sorted.bam), count the reads that map to each gene or feature in our annotated genome (with HTSeq) and then perform differential expression analysis (with DESeq2 in R).
 
@@ -242,12 +242,28 @@ For every sample following functions were performed :
 `samtools index ${prefix}_sorted.bam -o  ${prefix}_sorted.bai`
 
 
-Step 11: **[HTSeq](https://htseq.readthedocs.io/en/release_0.9.1/count.html#count)- Read count**
+Step 11: **[HTSeq](https://htseq.readthedocs.io/en/release_0.9.1/count.html#count) - Read count**
 
-[htseq-count](https://htseq.readthedocs.io/en/master/htseqcount.html)
+In order to perform differential expression analysis task of counting aligned sequence reads on every feature from a list of genomic features (in this case annotation file is used `.gff`) needs to be done.
+
+`ANN=~/GenomeAnalysis/analysis/09_Prokka/spades_prokka_noSeq.gff`
+
+For every `*_sorted.bam` file produced in the previous step following command was used to calculate number of reads per gene.
+
+`[htseq-count](https://htseq.readthedocs.io/en/master/htseqcount.html) -t CDS -r pos -i ID $file $ANN > "${ODir}/${id}_readcount.txt"`
+
+Arguments : 
+- `t CDS` Third column of `.gff` file is a feature type. 
+- `r pos` `*_sorted.bam` files are sorted by alignment position.
+- `i ID`  Attribute column from `.gff` file.
+
+Using paired-end reads is not the problem, as the script is designed to count "units of evidence" for gene expression, hence, even if both mates are mapping to the same gene they will be counted only once.
+
 
 Step 12: **[DESeq2](https://bioc.ism.ac.jp/packages/2.14/bioc/vignettes/DESeq2/inst/doc/beginner.pdf) - Expression analysis**
 
+
+### Identify essential genes for growth in human serum based on the Tn-Seq data analysis.
 
 Step 13: TnSeq
 
@@ -264,11 +280,11 @@ Step 13: TnSeq
 
 Both genome assembly were additionally evaluated with tool BUSCO.
 
-
-
 Step 16: [https://busco.ezlab.org/busco_userguide.html#command-line-options](Busco)
 
-Benchmarking Universal Single-Copy Orthologs is a tool that assess the quality of genome assemblies, annotated genes and transcriptomes by measuring the completeness of these sequences based on expected gene content (in terms of the presence and completeness of orthologous genes that have been identified as being nearly universally present in a given taxon).
+Benchmarking Universal Single-Copy Orthologs is a tool that assess the quality of genome assemblies, annotated genes and transcriptomes by measuring the completeness of these sequences based on expected gene content. 
+
+BUSCO evaluates dataset against a set of highly conserved orthologous genes that are expected to be found in nearly all organisms of a particular lineage. 
 
 `source $AUGUSTUS_CONFIG_COPY`  Configuration of augustus gene predictor.
 
@@ -290,6 +306,8 @@ Busco produced several output directories and files. Amongst them most interesti
 
 High percentage of "Complete" indicates a more complete and accurate assembly.
 Lower percentage of "Fragmented" or high numbers of "Missing" might indicate problems with the assembly.
-![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/ac576bc3-2a92-4be1-9394-074a31642e6b)
+
+Results of BUSCO for Pilon and Spades, respectively.
+![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/450ef8ce-daaa-4cb3-a392-08e268026ace)
 ![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/4164ab8a-6304-451d-8dbd-a2439b027d07)
 
