@@ -25,7 +25,11 @@ Aim is to reproduce the results of the research paper "RNA-seq and Tn-seq reveal
 
 Explanation of steps noted above.
 
-### Read Quality Control and Pre-processing
+### Read Quality Control and Pre-processing 
+
+The first step in bioinformatics analysis workflow (that for input has raw data) is to assess the quality of sequencing files. Input files are in `FASTQ` format that evolved from `FASTA` format file but contains quality information.
+
+Tool FastQC is used to examine quality metrics based on the information stored in a `FASTQ` file. Results contains a modular 
 
 Step 1. Perform Quality Control of Illumina reads with FastQC.
 
