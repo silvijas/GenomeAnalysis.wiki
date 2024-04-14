@@ -31,6 +31,26 @@ Step 1. Perform Quality Control of Illumina reads with FastQC.
 
 Step 2. Perform trimming (pre-processing) of Illumina reads with Trimmomatic.
 Flag for pair-end reads.
+  
+      java -jar /sw/bioinfo/trimmomatic/0.39/snowy/trimmomatic-0.39.jar PE -threads 2 -phred33 
+      
+      ../data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_1_clean.fq.gz 
+
+      ../data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_2_clean.fq.gz 
+
+      ../results/01_Trimmomatic/E745-1_out_forward_paired.fastq 
+
+      ../results/01_Trimmomatic/E745-1_out_forward_unpaired.fastq 
+
+      ../results/01_Trimmomatic/E745-1_out_reverse_paired.fastq 
+
+      ../results/01_Trimmomatic/E745-1_out_reverse_unpaired.fastq
+      
+      ILLUMINACLIP:/sw/bioinfo/trimmomatic/0.39/snowy/adapters/TruSeq3-PE.fa:2:30:7 TRAILING:3 SLIDINGWINDOW:4:30 MINLEN:36
+
+
+Step 3. Perform Quality Control on results from step 2.
+
 
       fastqc -o ~/GA/GenomeAnalysis/results/02_FastQC_trimmed/ \
      
@@ -41,8 +61,6 @@ Flag for pair-end reads.
       ~/GA/GenomeAnalysis/results/01_Trimmomatic/E745-1_out_reverse_paired.fastq \
 
       ~/GA/GenomeAnalysis/results/01_Trimmomatic/E745-1_out_reverse_unpaired.fastq
-
-Step 3. Perform Quality Control on results from step 2.
 
 ### Genome assembly
 Step 4. Flye genome assembly
