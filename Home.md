@@ -116,15 +116,12 @@ BAM file will provide a reference for Pilot to know where the Illumina reads map
 
 Function _mem_, from BWA [version 0.7.17], was used for mapping Illumina reads onto assembly fasta. It provides SAM file as output.
 
-SAMtools [version 1.19] is used to : 
-- `view` convert SAM file to BAM format
-- `sort` sorts BAM file (as Pilon require sorted BAM file)
-- `index` creates an index for the sorted BAM file which allows for rapid access to parts of the BAM file (required my Pilon)
-
 
      ODir=~/GenomeAnalysis/analysis/05_Mapping_Illumina2PacBio
      ASMB=~/GenomeAnalysis/analysis/03_Flye/assembly.fasta
+
      ILL1=~/GenomeAnalysis/data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_1_clean.fq.gz
+
      ILL2=~/GenomeAnalysis/data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_2_clean.fq.gz
 
      bwa mem -t 8 $ASMB $ILL1 $ILL2 > "${ODir}/aln_Ill2PacBio.sam"
@@ -132,6 +129,12 @@ SAMtools [version 1.19] is used to :
      samtools view -bo "${ODir}/aln_Ill2PacBio.bam" "${ODir}/aln_Ill2PacBio.sam"
      samtools sort "${ODir}/aln_Ill2PacBio.bam" -o "${ODir}/aln_Ill2PacBio_sorted.bam"
      samtools index "${ODir}/aln_Ill2PacBio_sorted.bam"
+
+SAMtools [version 1.19] is used to : 
+- `view` convert SAM file to BAM format
+- `sort` sorts BAM file (as Pilon require sorted BAM file)
+- `index` creates an index for the sorted BAM file which allows for rapid access to parts of the BAM file (required my Pilon)
+
 
 
 Step 6. **Pilon**
