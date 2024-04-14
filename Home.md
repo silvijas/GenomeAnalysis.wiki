@@ -116,6 +116,11 @@ BAM file will provide a reference for Pilot to know where the Illumina reads map
 
 Function _mem_, from BWA [version 0.7.17], was used for mapping Illumina reads onto assembly fasta. It provides SAM file as output.
 
+SAMtools [version 1.19] is used to : 
+- `view` convert SAM file to BAM format
+- `sort` sorts BAM file (as Pilon require sorted BAM file)
+- `index` creates an index for the sorted BAM file which allows for rapid access to parts of the BAM file (required my Pilon)
+
      ODir=~/GenomeAnalysis/analysis/05_Mapping_Illumina2PacBio
 
      ASMB=~/GenomeAnalysis/analysis/03_Flye/assembly.fasta
@@ -130,12 +135,6 @@ Function _mem_, from BWA [version 0.7.17], was used for mapping Illumina reads o
      samtools sort "${ODir}/aln_Ill2PacBio.bam" -o "${ODir}/aln_Ill2PacBio_sorted.bam"
      samtools index "${ODir}/aln_Ill2PacBio_sorted.bam"
 
-SAMtools [version 1.19] is used to : 
-- `view` convert SAM file to BAM format
-- `sort` sorts BAM file (as Pilon require sorted BAM file)
-- `index` creates an index for the sorted BAM file which allows for rapid access to parts of the BAM file (required my Pilon)
-
-...
 
 Step 6. **Pilon**
 
@@ -144,7 +143,13 @@ It corrects the assembly to be more representative of the true genome sequence.
 
 With the following command Pilon will polish a genome assembly using Illumina sequencing data in order to improve quality and accuracy of the assembly.
 
-...
+     ODir=~/GenomeAnalysis/analysis/06_Pilon
+
+     Genome=~/GenomeAnalysis/analysis/03_Flye/assembly.fasta
+
+     Frags=~/GenomeAnalysis/analysis/05_Mapping_Illumina2PacBio/aln_Ill2PacBio_sorted.bam
+     
+     java -jar $PILON_HOME/pilon.jar --genome $Genome --frags $Frags --output pilon --outdir $ODir 
 
 Arguments : 
 * `-- genome` Path to the genome sequence that we want to correct.
@@ -164,6 +169,14 @@ Step 7. **[QUAST](https://quast.sourceforge.net/docs/manual.html)** - Quality As
 A tool used to evaluate assemblies by computing and analyzing multiple metrics, even though it does not require a reference genome it will be provided as it improves the assessment.
 
 [NCBI](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_009734005.1/) ReqSeq assembly is used (as it is curated database) and file format [_.fna.gz_](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/009/734/005/GCF_009734005.1_ASM973400v2/) is our reference genome sequence.
+
+     ODir=~/GenomeAnalysis/analysis/07_Quast
+     REF=~/GenomeAnalysis/data/REF/GCF_009734005.1_ASM973400v2_genomic.fna.gz
+     S_ASS=~/GenomeAnalysis/analysis/04_Spades/contigs.fasta
+     P_ASS=~/GenomeAnalysis/analysis/06_Pilon/pilon.fasta
+     
+     quast.py $S_ASS -r $REF -o "${ODir}/Spades" --threads 8 --gene-finding
+     quast.py $P_ASS -r $REF -o "${ODir}/Pilon"  --threads 8 --gene-finding
 
 Arguments :
 * `-r` Reference genome
@@ -246,16 +259,15 @@ Step 9: **[PROKKA](https://github.com/tseemann/prokka#invoking-prokka)**
 
 A software tool for the rapid annotation of prokaryotic genomes.
 
-`ODir=~/GenomeAnalysis/analysis/09_Prokka`
-`ASM=~/GenomeAnalysis/analysis/04_Spades/contigs.fasta`
+     ODir=~/GenomeAnalysis/analysis/09_Prokka
+     ASM=~/GenomeAnalysis/analysis/04_Spades/contigs.fasta
 
-`prokka --outdir $ODir --force --prefix spades_prokka \`
-       `--genus Enterococcus --species faecium --strain E745 \`
-       `--kingdom Bacteria --gram pos \`
-       `$ASM`
+     prokka --outdir $ODir --force --prefix spades_prokka \
+            --genus Enterococcus --species faecium --strain E745 \
+            --kingdom Bacteria --gram pos \
+            $ASM
 
 Arguments :
-* General 
 * `--outdir` output directory
 * `--force` force overwriting existing output directory
 * `--prefix` filename output prefix
@@ -285,17 +297,18 @@ In order to align RNA-Seq data first step was to index the assembled genome.
 
 RNA-Seq data contained paired and single reads, I have used paired reads as I understood from the paper that it is what they used.
 For every sample following functions were performed :
-`bwa mem -t 8 $ASMB $ILL1 $ILL2 > ${prefix}.sam`
-`samtools view  ${prefix}.sam        -bo ${prefix}.bam`
-`samtools sort  ${prefix}.bam        -o  ${prefix}_sorted.bam`
-`samtools index ${prefix}_sorted.bam -o  ${prefix}_sorted.bai`
+
+     bwa mem -t 8 $ASMB $ILL1 $ILL2 > ${prefix}.sam
+     samtools view  ${prefix}.sam        -bo ${prefix}.bam
+     samtools sort  ${prefix}.bam        -o  ${prefix}_sorted.bam
+     samtools index ${prefix}_sorted.bam -o  ${prefix}_sorted.bai
 
 
 Step 11: **[HTSeq](https://htseq.readthedocs.io/en/release_0.9.1/count.html#count) - Read count**
 
 In order to perform differential expression analysis task of counting aligned sequence reads on every feature from a list of genomic features (in this case annotation file is used `.gff`) needs to be done.
 
-`ANN=~/GenomeAnalysis/analysis/09_Prokka/spades_prokka_noSeq.gff`
+     ANN=~/GenomeAnalysis/analysis/09_Prokka/spades_prokka_noSeq.gff
 
 For every `*_sorted.bam` file produced in the previous step following command was used to calculate number of reads per gene.
 
