@@ -115,9 +115,13 @@ In order to improve a genome assembly using Pilon with Illumina paired-end reads
 BAM file will provide a reference for Pilot to know where the Illumina reads map onto the Flye assembly, and these information will be used to make corrections that will improve the quality of the final assembly.
 
 Function _mem_, from BWA [version 0.7.17], was used for mapping Illumina reads onto assembly fasta. It provides SAM file as output.
+
      ODir=~/GenomeAnalysis/analysis/05_Mapping_Illumina2PacBio
+
      ASMB=~/GenomeAnalysis/analysis/03_Flye/assembly.fasta
+
      ILL1=~/GenomeAnalysis/data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_1_clean.fq.gz
+
      ILL2=~/GenomeAnalysis/data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_2_clean.fq.gz
 
      bwa mem -t 8 $ASMB $ILL1 $ILL2 > "${ODir}/aln_Ill2PacBio.sam"
