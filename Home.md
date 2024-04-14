@@ -65,6 +65,8 @@ Step 3. Perform Quality Control on results from step 2.
 ### Genome assembly
 Step 4. Flye genome assembly
 
+      flye --pacbio-raw ~/GenomeAnalysis/data/DNA/PacBio/* --out-dir ~/GenomeAnalysis/analysis/03_Flye/ --threads 4
+
 Flye version used is 2.9.1.
 Arguments used : 
 - `--pacbio-raw` : Indicates that the input reads are raw PacBio reads.
@@ -79,9 +81,9 @@ From the output :
 - Minimum overlap set to 3000
 
 The output directory contains several files, including the assembly graph and the final assembly sequences.
-- assembly.fasta :: assembled genome, contains contigs and possibly scaffolds.
-- assembly_graph :: Represents connectivity of contigs with the assembled genome. It is a visual and data representation of how different reads are linked together base on overlaps found during the assembly process.
-- assembly_info.txt :: Provides additional information about contigs, it is tab-delimited table. Contains following columns length, coverage, circular, repetitive, multiplicity, alternative group and graph path.
+- `assembly.fasta` assembled genome, contains contigs and possibly scaffolds.
+- `assembly_graph` Represents connectivity of contigs with the assembled genome. It is a visual and data representation of how different reads are linked together base on overlaps found during the assembly process.
+- `assembly_info.txt` Provides additional information about contigs, it is tab-delimited table. Contains following columns length, coverage, circular, repetitive, multiplicity, alternative group and graph path.
 
 
 Step 5. **[SPAdes](https://github.com/ablab/spades) Genome Assembler**
@@ -90,15 +92,22 @@ An open source tool for de novo assembly, initially designed for single cell and
 
 With following command SPAdes will provide hybrid assemble of a genome using short pair-end Illumina reads and long-read sequencing data from PacBio.
 
+     spades.py \
+     -1 ~/GenomeAnalysis/data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_1_clean.fq.gz \ 
+     -2 ~/GenomeAnalysis/data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_2_clean.fq.gz \ 
+     --pacbio ~/GenomeAnalysis/data/DNA/PacBio/* \ 
+     -o ~/GenomeAnalysis/analysis/04_Spades/
+
+
 Arguments : 
 * -1 and -2 :: Paths to the compressed FASTQ files with forwards reads and reverse reads from Illumina sequencing, respectively.
-* --pacbio :: Flag that specify that long reads from PacBio sequencing will be used as supplementary data.
-* -o :: Path to the output directory.
+* `--pacbio` Flag that specify that long reads from PacBio sequencing will be used as supplementary data.
+* `-o` Path to the output directory.
 
 Some the output files : 
-* _contigs.fasta_ :: File that contains assembled contigs (sequences of DNA that were assembled from the reads, 
+* `_contigs.fasta_` File that contains assembled contigs (sequences of DNA that were assembled from the reads, 
  longer than the original reads and represent contiguous sequences of the genome).
-* _scaffolds.fasta_ :: Scaffolds are contigs that have been connected together with gaps (that are typically filled with series of 'N' characters, represent the regions where the exact sequence is unknown) between them to represent longer sequences of the genome.
+* `_scaffolds.fasta_` Scaffolds are contigs that have been connected together with gaps (that are typically filled with series of 'N' characters, represent the regions where the exact sequence is unknown) between them to represent longer sequences of the genome.
 
 ### Flye genome assembly improvements 
 
@@ -106,8 +115,16 @@ In order to improve a genome assembly using Pilon with Illumina paired-end reads
 BAM file will provide a reference for Pilot to know where the Illumina reads map onto the Flye assembly, and these information will be used to make corrections that will improve the quality of the final assembly.
 
 Function _mem_, from BWA [version 0.7.17], was used for mapping Illumina reads onto assembly fasta. It provides SAM file as output.
+     ODir=~/GenomeAnalysis/analysis/05_Mapping_Illumina2PacBio
+     ASMB=~/GenomeAnalysis/analysis/03_Flye/assembly.fasta
+     ILL1=~/GenomeAnalysis/data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_1_clean.fq.gz
+     ILL2=~/GenomeAnalysis/data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_2_clean.fq.gz
 
-...
+     bwa mem -t 8 $ASMB $ILL1 $ILL2 > "${ODir}/aln_Ill2PacBio.sam"
+
+     samtools view -bo "${ODir}/aln_Ill2PacBio.bam" "${ODir}/aln_Ill2PacBio.sam"
+     samtools sort "${ODir}/aln_Ill2PacBio.bam" -o "${ODir}/aln_Ill2PacBio_sorted.bam"
+     samtools index "${ODir}/aln_Ill2PacBio_sorted.bam"
 
 SAMtools [version 1.19] is used to : 
 - `view` convert SAM file to BAM format
