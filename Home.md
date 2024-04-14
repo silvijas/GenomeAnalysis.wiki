@@ -123,11 +123,8 @@ SAMtools [version 1.19] is used to :
 
 
      ODir=~/GenomeAnalysis/analysis/05_Mapping_Illumina2PacBio
-
      ASMB=~/GenomeAnalysis/analysis/03_Flye/assembly.fasta
-
      ILL1=~/GenomeAnalysis/data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_1_clean.fq.gz
-
      ILL2=~/GenomeAnalysis/data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_2_clean.fq.gz
 
      bwa mem -t 8 $ASMB $ILL1 $ILL2 > "${ODir}/aln_Ill2PacBio.sam"
@@ -145,9 +142,7 @@ It corrects the assembly to be more representative of the true genome sequence.
 With the following command Pilon will polish a genome assembly using Illumina sequencing data in order to improve quality and accuracy of the assembly.
 
      ODir=~/GenomeAnalysis/analysis/06_Pilon
-
      Genome=~/GenomeAnalysis/analysis/03_Flye/assembly.fasta
-
      Frags=~/GenomeAnalysis/analysis/05_Mapping_Illumina2PacBio/aln_Ill2PacBio_sorted.bam
      
      java -jar $PILON_HOME/pilon.jar --genome $Genome --frags $Frags --output pilon --outdir $ODir 
