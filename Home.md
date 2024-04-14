@@ -32,15 +32,14 @@ Step 1. Perform Quality Control of Illumina reads with FastQC.
 Step 2. Perform trimming (pre-processing) of Illumina reads with Trimmomatic.
 Flag for pair-end reads.
 
-`fastqc -o ~/GA/GenomeAnalysis/results/02_FastQC_trimmed/ \
-
+fastqc -o ~/GA/GenomeAnalysis/results/02_FastQC_trimmed/ \
       ~/GA/GenomeAnalysis/results/01_Trimmomatic/E745-1_out_forward_paired.fastq \ 
 
       ~/GA/GenomeAnalysis/results/01_Trimmomatic/E745-1_out_forward_unpaired.fastq \ 
 
       ~/GA/GenomeAnalysis/results/01_Trimmomatic/E745-1_out_reverse_paired.fastq \
 
-      ~/GA/GenomeAnalysis/results/01_Trimmomatic/E745-1_out_reverse_unpaired.fastq`
+      ~/GA/GenomeAnalysis/results/01_Trimmomatic/E745-1_out_reverse_unpaired.fastq
 
 Step 3. Perform Quality Control on results from step 2.
 
