@@ -121,6 +121,7 @@ SAMtools [version 1.19] is used to :
 - `sort` sorts BAM file (as Pilon require sorted BAM file)
 - `index` creates an index for the sorted BAM file which allows for rapid access to parts of the BAM file (required my Pilon)
 
+
      ODir=~/GenomeAnalysis/analysis/05_Mapping_Illumina2PacBio
 
      ASMB=~/GenomeAnalysis/analysis/03_Flye/assembly.fasta
