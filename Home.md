@@ -16,9 +16,13 @@ Aim is to reproduce the results of the research paper "RNA-seq and Tn-seq reveal
 | 9.    | Synteny comparison                    | Blast        | _.fasta_, _.fna_     | _.png_, _.out_        | 18.04.   | 10.04. |
 | 10.   | Annotations                           | Prokka       | _.fasta_             | _.gff_,               | 25.04.   | 10.04. |
 | 11.   | Mapping/Aligning RNA reads            | BWA          | _.fasta_             | _.bam_, _.bai_ ...    | 02.05.   | 11.04. |
-| 12.   | Counting RNA reads                    | HTseq        | _.gff_, _.bam        | _.readcount.txt_      | 02.05.   | 12.04. |
+| 12.   | Counting RNA reads                    | HTseq        | _.gff_, _.bam_       | _.readcount.txt_      | 02.05.   | 12.04. |
 | 13.   | Differential expression               | DESeq2       | _.readcount.txt_     | _.png_                | 06.05.   | 14.04. |
 | 14.   | Mapping/Aligning Tn  reads            | BWA          | _.fasta_             | _.bam_, _.bai_        | 06.05.   | 12.04. |
+| 15.   | Counting Tn reads                     | HTseq        | _.gff_, _.bam_       | _.readcount.txt_      | 06.05.   | 14.04. |
+| 16.   | Analysing                             | BWA          | _.fasta_             | _.bam_, _.bai_        | 06.05.   | 14.04. |
+| 17.   | Mapping/Aligning Tn  reads            | BWA          | _.fasta_             | _.bam_, _.bai_        | 06.05.   | extra  |
+| 18.   | Mapping/Aligning Tn  reads            | BWA          | _.fasta_             | _.bam_, _.bai_        | 06.05.   | extra  |
 
 
 ## Methods
