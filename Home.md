@@ -34,44 +34,59 @@ Explanation of steps noted above.
 
 ### Read Quality Control and Pre-processing 
 
-The first step in bioinformatics analysis workflow (that for input has raw data) is to assess the quality of sequencing files. Input files are in `FASTQ` format that evolved from `FASTA` format file but contains quality information.
+The first step in bioinformatics analysis workflow is to assess the quality of raw sequence data. Input files are in `fastq` format that evolved from `fasta` format file, it contains quality information.
 
-Tool FastQC is used to examine quality metrics based on the information stored in a `FASTQ` file. Results contains a modular 
+Tool [FastQC](https://github.com/s-andrews/FastQC) is used to examine quality metrics based on the information stored in a `fastq` file. Results can help us identify problems in our data, some can be overcome by down-stream analysis, some can be addressed with sequencing facility (if results do not correspond to the expected quality).
+
+Version used 0.11.9.
 
 Step 1. Perform Quality Control of Illumina reads with FastQC.
 
-Step 2. Perform trimming (pre-processing) of Illumina reads with Trimmomatic.
-Flag for pair-end reads.
-  
-      java -jar /sw/bioinfo/trimmomatic/0.39/snowy/trimmomatic-0.39.jar PE -threads 2 -phred33 
-      
-      ../data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_1_clean.fq.gz 
+      ILL1=~/GenomeAnalysis/data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_1_clean.fq.gz
+      ILL2=~/GenomeAnalysis/data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_2_clean.fq.gz
 
-      ../data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_2_clean.fq.gz 
+      fastqc -o $ILL1 $ILL2 
 
-      ../results/01_Trimmomatic/E745-1_out_forward_paired.fastq 
+Step 2. Perform trimming (pre-processing) of Illumina reads with [Trimmomatic](http://www.usadellab.org/cms/uploads/supplementary/Trimmomatic/TrimmomaticManual_V0.32.pdf).
 
-      ../results/01_Trimmomatic/E745-1_out_forward_unpaired.fastq 
+Trimming is a part of pre-processing data. Aim is to improve the overall data quality before we start with downstream analyses. 
+Reasons to do the trimming : 
+* reads often have lower quality towards the ends (to do how sequencing machines work)
+* adapters and primers used during library preparation are sometimes included in the reads, hence we need to remove them in order for them not to interfere with read mapping and assembly.
 
-      ../results/01_Trimmomatic/E745-1_out_reverse_paired.fastq 
+With trimming we are also ensuring uniformity of read lengths.
 
-      ../results/01_Trimmomatic/E745-1_out_reverse_unpaired.fastq
-      
+      ILL1=~/GenomeAnalysis/data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_1_clean.fq.gz
+
+      ILL2=~/GenomeAnalysis/data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_2_clean.fq.gz
+      ODir=~/GenomeAnalysis/analysis/01_Trimmomatic
+      FP=${ODir}/E745-1_out_forward_paired.fastq
+      RP=${ODir}/E745-1_out_reverse_paired.fastq
+      FUP=${ODir}/E745-1_out_forward_unpaired.fastq
+      RUP=${ODir}/E745-1_out_reverse_unpaired.fastq
+
+      java -jar /sw/bioinfo/trimmomatic/0.39/snowy/trimmomatic-0.39.jar PE -threads 2 -phred33 \
+      $ILL1 $ILL2 $FP $FUP $RP $RUP   \ 
       ILLUMINACLIP:/sw/bioinfo/trimmomatic/0.39/snowy/adapters/TruSeq3-PE.fa:2:30:7 TRAILING:3 SLIDINGWINDOW:4:30 MINLEN:36
 
+Arguments : 
+* 
+
+Trimmomatic output contains : 
+* surviving analysis that tells us how many reads have survived after trimming.
+* how many reads were dropped (removed) after the trimming because they were short or low in quality 
+* trimmed output
 
 Step 3. Perform Quality Control on results from step 2.
 
-
-      fastqc -o ~/GA/GenomeAnalysis/results/02_FastQC_trimmed/ \
-     
-      ~/GA/GenomeAnalysis/results/01_Trimmomatic/E745-1_out_forward_paired.fastq \ 
-
-      ~/GA/GenomeAnalysis/results/01_Trimmomatic/E745-1_out_forward_unpaired.fastq \ 
-
-      ~/GA/GenomeAnalysis/results/01_Trimmomatic/E745-1_out_reverse_paired.fastq \
-
-      ~/GA/GenomeAnalysis/results/01_Trimmomatic/E745-1_out_reverse_unpaired.fastq
+      ODir=~/GenomeAnalysis/results/02_FastQC_trimmed/
+      IDir=~/GenomeAnalysis/results/01_Trimmomatic
+      FP=${IDir}/E745-1_out_forward_paired.fastq
+      RP=${IDir}/E745-1_out_reverse_paired.fastq
+      FUP=${IDir}/E745-1_out_forward_unpaired.fastq
+      RUP=${IDir}/E745-1_out_reverse_unpaired.fastq
+      
+      fastqc -o $ODir $FP $FUP $RP $RUP
 
 ### Genome assembly
 Step 4. Flye genome assembly
@@ -125,7 +140,7 @@ Some the output files :
 In order to improve a genome assembly using Pilon with Illumina paired-end reads, the first step is to align these reads to the Flye assembly of the PacBio reads [created in the step 4] and create a BAM file.
 BAM file will provide a reference for Pilot to know where the Illumina reads map onto the Flye assembly, and these information will be used to make corrections that will improve the quality of the final assembly.
 
-Function _mem_, from BWA [version 0.7.17], was used for mapping Illumina reads onto assembly fasta. It provides SAM file as output.
+Function `mem`, from `BWA `[version 0.7.17], was used for mapping Illumina reads onto assembly `fasta`. It provides `.sam` file as output.
 
 
      ODir=~/GenomeAnalysis/analysis/05_Mapping_Illumina2PacBio
