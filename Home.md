@@ -20,9 +20,12 @@ Aim is to reproduce the results of the research paper "RNA-seq and Tn-seq reveal
 | 13.   | Differential expression               | DESeq2       | _.readcount.txt_     | _.png_                | 06.05.   | 14.04. |
 | 14.   | Mapping/Aligning Tn  reads            | BWA          | _.fasta_             | _.bam_, _.bai_        | 06.05.   | 12.04. |
 | 15.   | Counting Tn reads                     | HTseq        | _.gff_, _.bam_       | _.readcount.txt_      | 06.05.   | 14.04. |
-| 16.   | Analysing                             | BWA          | _.fasta_             | _.bam_, _.bai_        | 06.05.   | 14.04. |
-| 17.   | Mapping/Aligning Tn  reads            | BWA          | _.fasta_             | _.bam_, _.bai_        | 06.05.   | extra  |
-| 18.   | Mapping/Aligning Tn  reads            | BWA          | _.fasta_             | _.bam_, _.bai_        | 06.05.   | extra  |
+| 16.   | Identifying genes                     | R            | _.readcount.txt_     | _.csv_                | extra    | 18.04. |
+| 17.   | Identifying plasmids                  | PlasmidFinder| _.fasta_             | _.tsv_, _.fsa_        | extra    | 18.04. |
+| 18.   | Antibiotic resistance                 | Abricate     | _.fasta_             | _.tsv_                | extra    | 18.04. |
+| 19.   | Quality control of SNP data           | FastQC       | _.fastq.gz_          | _.html_, _.zip_       | extra    | 21.04. |
+| 20.   | SNP analysis                          | bwa, samtools, bcftools | _.fastq.gz_ | _.vcf_, _.txt_      | extra    | 21.04. |
+| 21.   | Identifying genes                     | EggNOG       | _.gff_, _.fasta_     | _.gff_, _.hits_       | extra    | 23.04. |
 
 
 ## Methods
