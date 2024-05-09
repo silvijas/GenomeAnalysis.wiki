@@ -99,17 +99,17 @@ Arguments used :
 - `--out-dir` : The directory where Flye will write its output. 
 - `--treads` : The number of CPU threads to use, which speeds up the assembly process, 4 threads were used.
 
-Based on [documentation](https://gensoft.pasteur.fr/docs/Flye/2.9/USAGE.html) [Parameter descriptions section] genome size is no longer required as input and minimum overlap length is chosen based on the length distribution of N90 reads.
-
-From the output : 
-- Total read length: 541755197
-- Reads N50/N90: 6854/2688
-- Minimum overlap set to 3000
+Based on [documentation](https://gensoft.pasteur.fr/docs/Flye/2.9/USAGE.html) [Parameter descriptions section] genome size is no longer required as input and minimum overlap length is chosen based on the length distribution of N90 reads. 
+With the used version there is guarantee that assembled sequences do not have gaps, as scaffolding was not performed by default. By default there was one iteration of polishing of created assembly. 
 
 The output directory contains several files, including the assembly graph and the final assembly sequences.
 - `assembly.fasta` assembled genome, contains contigs and possibly scaffolds.
-- `assembly_graph` Represents connectivity of contigs with the assembled genome. It is a visual and data representation of how different reads are linked together base on overlaps found during the assembly process.
+- `assembly_graph.{gfa|gv}` Represents connectivity of contigs with the assembled genome. It is a visual and data representation of how different reads are linked together base on overlaps found during the assembly process.
+![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/8b69790e-d520-4421-b4a8-5adc5cc63df8)
 - `assembly_info.txt` Provides additional information about contigs, it is tab-delimited table. Contains following columns length, coverage, circular, repetitive, multiplicity, alternative group and graph path.
+- `flye.log` Log files that detail each step's progress and computational resource usage, and among other things contains assembly statistics.
+![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/b6a6baff-488d-440b-b3c4-3f7ec987b901)
+- `params.json` File that contains parameter values used during assembly. `min_overlap = 3000` This is a minimum overlap length for two reads to be considered overlapping. This parameter was chosen automatically. Higher the value the repeat graph is less tangled, but careful as higher value can lead to assembly gaps.
 
 
 Step 5. **[SPAdes](https://github.com/ablab/spades) Genome Assembler**
@@ -126,9 +126,9 @@ With following command SPAdes will provide hybrid assemble of a genome using sho
 
 
 Arguments : 
-* -1 and -2 :: Paths to the compressed FASTQ files with forwards reads and reverse reads from Illumina sequencing, respectively.
+* `-1` and `-2` Paths to the compressed FASTQ files with forwards reads and reverse reads from Illumina sequencing, respectively. Combination of both options specify that we have the paired-end reads.
 * `--pacbio` Flag that specify that long reads from PacBio sequencing will be used as supplementary data.
-* `-o` Path to the output directory.
+* `-o` Path to the output directory where the assembled genome will be stored.
 
 Some the output files : 
 * `_contigs.fasta_` File that contains assembled contigs (sequences of DNA that were assembled from the reads, 
