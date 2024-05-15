@@ -126,9 +126,6 @@ The output directory contains several files, including the assembly graph and th
 - `assembly.fasta` : File containing assembled genome, contains contigs and possibly scaffolds.
 - `assembly_graph.{gfa|gv}` : Represents connectivity of contigs with the assembled genome. It is a visual and data representation of how different reads are linked together base on overlaps found during the assembly process.
 ![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/8b69790e-d520-4421-b4a8-5adc5cc63df8)
-
-
-
 - `assembly_info.txt` : Provides additional information about contigs, it is tab-delimited table. Contains following columns length, coverage, circular, repetitive, multiplicity, alternative group and graph path.
 - `flye.log` : Log files that detail each step's progress and computational resource usage, and among other things contains assembly statistics.
 ![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/b6a6baff-488d-440b-b3c4-3f7ec987b901)
@@ -137,7 +134,7 @@ The output directory contains several files, including the assembly graph and th
 
 Step 5. **[SPAdes](https://github.com/ablab/spades) Genome Assembler**
 
-An open source tool for de novo assembly, initially designed for single cell and multi-cells bacterial data sets. 
+An open source tool for de novo assembly, initially designed for single cell and multi-cells bacterial data sets, for a short read data. It operates by constructing a de Bruijn graph from k-mers (short overlapping substrings derived from reads) and it processes multiple k-mer sizes simultaneously to enhance the assembly quality. SPAdes first corrects errors in reads before graph construction to improve accuracy, then simplifies the graph by removing errors and resolving small repeats. Last step is using various techniques/strategies of optimizatio to resolve complex regions and repetitive sequences. End result should be high-quality genome assembly.
 
 With following command SPAdes will provide hybrid assemble of a genome using short pair-end Illumina reads and long-read sequencing data from PacBio.
 
@@ -185,10 +182,9 @@ SAMtools [version 1.19] is used to :
 - `index` creates an index for the sorted BAM file which allows for rapid access to parts of the BAM file (required my Pilon)
 
 
+Step 6. **[Pilon](https://github.com/broadinstitute/pilon)**
 
-Step 6. **Pilon**
-
-A software tool used for improving the accuracy of genome assembly. Pilon operates by comparing the provided genome assembly against the aligned reads, identified discrepancies will might indicate errors in the assembly, among them are base substitutions, small insertions and deletions, larger structural errors..
+A software tool that improves the accuracy of genome assembly. Pilon operates by comparing the provided genome assembly against the aligned reads, identified discrepancies will might indicate errors in the assembly, among them are base substitutions, small insertions and deletions, larger structural errors..
 It corrects the assembly to be more representative of the true genome sequence.
 
 With the following command Pilon will polish a genome assembly using Illumina sequencing data in order to improve quality and accuracy of the assembly.
@@ -205,7 +201,7 @@ Arguments :
 * `-- output` Sets the prefix for output files.
 * `-- outdir` Specifies the directory for output files.
 
-Output file _pilon.fasta_ is revised version of the input genome assembly.
+Output file `pilon.fasta` is revised version of the input genome assembly.
 
 Version used is 1.24.
 
@@ -214,9 +210,10 @@ Version used is 1.24.
 
 Step 7. **[QUAST](https://quast.sourceforge.net/docs/manual.html)** - Quality Assessment Tool for Genome Assemblies.
 
-A tool used to evaluate assemblies by computing and analyzing multiple metrics, even though it does not require a reference genome it will be provided as it improves the assessment.
+A tool used to evaluate assemblies by computing and analyzing multiple metrics such as the number of contigs, N50, L50, the size of the largest contig.
 
-[NCBI](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_009734005.1/) ReqSeq assembly is used (as it is curated database) and file format [_.fna.gz_](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/009/734/005/GCF_009734005.1_ASM973400v2/) is our reference genome sequence.
+Comparison between assemblies can be done with or without the reference genome. As providing reference genome improves the assessment, reference genome was used.
+[NCBI](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_009734005.1/) ReqSeq assembly is used (as it is curated database) and file format [_.fna.gz_](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/009/734/005/GCF_009734005.1_ASM973400v2/) is reference genome sequence that I have used. 
 
      ODir=~/GenomeAnalysis/analysis/07_Quast
      REF=~/GenomeAnalysis/data/REF/GCF_009734005.1_ASM973400v2_genomic.fna.gz
@@ -258,43 +255,56 @@ Based on everything mentioned above, further analysis will be done with the geno
 
 ### Synteny Comparison
 
-Synteny refers to the conservation of block of order within two sets of chromosome that are being compared with each other.
+Synteny refers to the conservation of order of genes between compared sequences.
 
 Step 8: **[BLAST](https://www.ncbi.nlm.nih.gov/books/NBK279690/)** - Basic Local Alignment Search Tool
 
 We are looking to find regions in assembly that are similar to regions in the reference genome, and in the same order. Comparing syntenic regions helps identify conserved and variable genomic elements. Conserved elements suggest essential functions that have been maintained through evolution, while variable regions might indicate adaptations to specific niches or environments, or the acquisition of new traits like antibiotic resistance. 
 
-In the following line of code two genomes will be compared with blastn (as it will be nucleotide-nucleotide comparison).
+In the following line of code assembly and reference genome will be compared using `blastn` command (as it will be nucleotide-nucleotide comparison).
 
-`ODir=~/GenomeAnalysis/analysis/08_Synteny`
-`REF=~/GenomeAnalysis/data/REF/GCF_009734005.1_ASM973400v2_genomic.fna.gz`
-`ASM=~/GenomeAnalysis/analysis/04_Spades/contigs.fasta`
+     ODir=~/GenomeAnalysis/analysis/08_Synteny
+     REF=~/GenomeAnalysis/data/REF/GCF_009734005.1_ASM973400v2_genomic.fna.gz
+     ASM=~/GenomeAnalysis/analysis/04_Spades/contigs.fasta
 
-`blastn -query $ASM -subject <(gunzip -c $REF) -outfmt 6 -out "${ODir}/spades_blast.out"`
-
+     blastn -query $ASM -subject <(gunzip -c $REF) -outfmt 6 -out "${ODir}/spades_blast.out"
 
 Arguments : 
 * `-query` Spades genome assembly
 * `-subject` reference sequence, as it needs to be in the `.fasta` format decompression is done with `gunzip -c`.
-* `-outfmt 6` output will be tabular
+* `-outfmt 6` output will be in the tabular form.
 * `-out` file where blast will write output.
 
 Columns of output file : 
-   1.  qseqid      query or source (gene) sequence id
-   2.  sseqid      subject or target (reference genome) sequence id
-   3.  pident      percentage of identical positions
-   4.  length      alignment length (sequence overlap)
-   5.  mismatch    number of mismatches
-   6.  gapopen     number of gap openings
-   7.  qstart      start of alignment in query
-   8.  qend        end of alignment in query
-   9.  sstart      start of alignment in subject
-  10.  send        end of alignment in subject
-  11.  evalue      [expect value](https://www.metagenomics.wiki/tools/blast/evalue)
-  12.  bitscore    [bit score](https://www.metagenomics.wiki/tools/blast/evalue)
+   1.  `qseqid`    query or source (gene) sequence id
+   2.  `sseqid`    subject or target (reference genome) sequence id
+   3.  `pident`    percentage of identical positions
+   4.  `length`    alignment length (sequence overlap)
+   5.  `mismatch`  number of mismatches
+   6.  `gapopen`   number of gap openings
+   7.  `qstart`    start of alignment in query
+   8.  `qend`      end of alignment in query
+   9.  `sstart`    start of alignment in subject
+  10.  `send`      end of alignment in subject
+  11.  `evalue`    [expect value](https://www.metagenomics.wiki/tools/blast/evalue)
+  12.  `bitscore`  [bit score](https://www.metagenomics.wiki/tools/blast/evalue)
 If necessary output columns can be [defined](https://www.metagenomics.wiki/tools/blast/blastn-output-format-6) also.
 
-** Visualization of synteny ** is done with Artemis Comparison Tool = [ACT](https://sanger-pathogens.github.io/Artemis/ACT/)
+** Visualization of synteny ** 
+Artemis Comparison Tool = [ACT](https://sanger-pathogens.github.io/Artemis/ACT/) is a tool that visually compare genome sequences and identify regions of similarity and differences. 
+Synteny plot where assembled genome was compared to the reference genome : 
+![Screenshot 2024-05-15 170944](https://github.com/silvijas/GenomeAnalysis/assets/44141221/1a5ecc67-5d02-401a-85a6-3eda18167b20)
+
+Explanation of the synteny plot : 
+- Threads/lines are used to connect homologous regions between genomes. If the lines crisscross it is indicator of rearrangements (inversions, translocations).
+- Blue and red block represent regions of synteny (sequences are conserved between compared genomes). `Blue` indicates that sequences are aligned in the opposite direction. `Red` indicates that sequences are aligned in the same direction.
+- Numerical labels represent the coordinate positions within each genome that is being compared.
+
+Interpretation of the synteny plot : 
+- Large red blocks that indicate that regions are highly conserved.
+- There is a lot of blue strips that indicate that inversion occurred.
+- As bacterial genome was assembled we are not concerned with with block of read strips that map beginning of one sequence to the ending of another, as it the relative position of bacterial genome.
+
 
 
 ### Genome Annotation 
