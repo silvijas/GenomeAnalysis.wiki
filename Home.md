@@ -34,11 +34,11 @@ Explanation of steps noted above.
 
 ### Read Quality Control and Pre-processing 
 
-The first step in bioinformatics analysis workflow is to assess the quality of raw sequence data. Input files are in `fastq` format that evolved from `fasta` format file, it contains quality information.
+The first step in bioinformatics analysis workflow is to assess the quality of raw sequence data. Input files are in `fastq` format that evolved from `fasta` format file, it contains information about quality.
 
-Tool [FastQC](https://github.com/s-andrews/FastQC) is used to examine quality metrics based on the information stored in a `fastq` file. Results can help us identify problems in our data, some can be overcome by down-stream analysis, some can be addressed with sequencing facility (if results do not correspond to the expected quality).
+Tool [FastQC](https://github.com/s-andrews/FastQC) is used to examine quality metrics based on the information stored in a `fastq` file. Results can help us identify problems in our data. Some of the data problem we can overcome in down-stream analysis, while some can be addressed only to sequencing facility (if results do not correspond to the expected quality).
 
-Version used 0.11.9.
+Version used 0.11.9. 
 
 Step 1. Perform Quality Control of Illumina reads with FastQC.
 
@@ -46,6 +46,8 @@ Step 1. Perform Quality Control of Illumina reads with FastQC.
       ILL2=~/GenomeAnalysis/data/DNA/Illumina/E745-1.L500_SZAXPI015146-56_2_clean.fq.gz
 
       fastqc -o $ILL1 $ILL2 
+
+FastQC generate reports (in .pdf and .html format) and as our files are already cleaned we have passed all analysis.
 
 Step 2. Perform trimming (pre-processing) of Illumina reads with [Trimmomatic](http://www.usadellab.org/cms/uploads/supplementary/Trimmomatic/TrimmomaticManual_V0.32.pdf).
 
