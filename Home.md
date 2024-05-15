@@ -34,9 +34,9 @@ Explanation of steps noted above.
 
 ### Read Quality Control and Pre-processing 
 
-The first step in bioinformatics analysis workflow is to assess the quality of raw sequence data. Input files are in `fastq` format that evolved from `fasta` format file, it contains information about quality.
+The first step in bioinformatics analysis workflow is to assess the quality and integrity of raw sequence data. Input files are in `fastq` format that evolved from `fasta` format file, it contains information about quality.
 
-Tool [FastQC](https://github.com/s-andrews/FastQC) is used to examine quality metrics based on the information stored in a `fastq` file. Results can help us identify problems in our data. Some of the data problem we can overcome in down-stream analysis, while some can be addressed only to sequencing facility (if results do not correspond to the expected quality).
+Tool [FastQC](https://github.com/s-andrews/FastQC) is used to examine quality metrics based on the information stored in a `fastq` file. It generates various analyses, including per base sequence quality, sequence duplication levels, and overrepresented sequences, among others. Results can help us identify problems in our data. Some of the data problems we can overcome in down-stream analysis, but for some we need to contact sequencing facility (if results do not correspond to the expected quality).
 
 Version used 0.11.9. 
 
@@ -47,13 +47,13 @@ Step 1. Perform Quality Control of Illumina reads with FastQC.
 
       fastqc -o $ILL1 $ILL2 
 
-FastQC generate reports (in .pdf and .html format) and as our files are already cleaned we have passed all analysis.
+FastQC generate [reports](https://github.com/silvijas/GenomeAnalysis/tree/main/results/00_FastQC) (in .pdf and .html format) and as our data have already been cleaned it have passed all analysis.
 
-Step 2. Perform trimming (pre-processing) of Illumina reads with [Trimmomatic](http://www.usadellab.org/cms/uploads/supplementary/Trimmomatic/TrimmomaticManual_V0.32.pdf).
+Step 2. Perform trimming of Illumina reads with [Trimmomatic](http://www.usadellab.org/cms/uploads/supplementary/Trimmomatic/TrimmomaticManual_V0.32.pdf).
 
 Trimming is a part of pre-processing data. Aim is to improve the overall data quality before we start with downstream analyses. 
 Reasons to do the trimming : 
-* reads often have lower quality towards the ends (to do how sequencing machines work)
+* reads often have lower quality towards the ends (due to do how sequencing technologies work)
 * adapters and primers used during library preparation are sometimes included in the reads, hence we need to remove them in order for them not to interfere with read mapping and assembly.
 
 With trimming we are also ensuring uniformity of read lengths.
@@ -72,14 +72,30 @@ With trimming we are also ensuring uniformity of read lengths.
       ILLUMINACLIP:/sw/bioinfo/trimmomatic/0.39/snowy/adapters/TruSeq3-PE.fa:2:30:7 TRAILING:3 SLIDINGWINDOW:4:30 MINLEN:36
 
 Arguments : 
-* 
+* `PE`: Indicates that the input data are paired-end reads.
+* `-threads 2` : Allocates 2 CPU threads to improve the processing speed by allowing parallel computation.
+* `-phred33` : Specifies that the quality scores in the input data are encoded using the Phred+33 format (a common encoding for Illumina data).
+* `ILLUMINACLIP:/sw/bioinfo/trimmomatic/0.39/snowy/adapters/TruSeq3-PE.fa:2:30:7` : Directs Trimmomatic to trim Illumina adapter sequences found in the specified file, with parameters indicating a seed mismatch count of 2, a palindrome clip threshold of 30, and a simple clip threshold of 7.
+* `TRAILING:3` : Cuts off the end of reads if the bases have a quality score below 3 (improving the overall quality by removing low-quality bases).
+* `SLIDINGWINDOW:4:30` : Applies a sliding window trimming approach, cutting the read once the average quality within a 4-base window drops below 30.
+* `MINLEN:36` : Drops any reads that fall below 36 bases in length *after* trimming (so that all remaining reads are of a minimum acceptable length for further analysis).
+
+Each of these parameters helps in fine-tuning the trimming process. I have chosen the specific values based on the information that I have read on multiple forums (unfortunately I did not saved the links).
 
 Trimmomatic output contains : 
 * surviving analysis that tells us how many reads have survived after trimming.
 * how many reads were dropped (removed) after the trimming because they were short or low in quality 
 * trimmed output
 
-Step 3. Perform Quality Control on results from step 2.
+From the output of performed analysis we can see that only 0.03% of reads were cut (as expected because used Illumina reads were already pre-processed).
+
+Input Read Pairs: 1666667 
+Both Surviving: 1666212 (99.97%) 
+Forward Only Surviving: 455 (0.03%) 
+Reverse Only Surviving: 0 (0.00%) 
+Dropped: 0 (0.00%)
+
+Step 3. Perform Quality Control on the results from step 2.
 
       ODir=~/GenomeAnalysis/results/02_FastQC_trimmed/
       IDir=~/GenomeAnalysis/results/01_Trimmomatic
@@ -91,7 +107,9 @@ Step 3. Perform Quality Control on results from step 2.
       fastqc -o $ODir $FP $FUP $RP $RUP
 
 ### Genome assembly
-Step 4. Flye genome assembly
+Step 4. [Flye](https://github.com/fenderglass/Flye) genome assembly
+
+Flye is a de novo assembler for single molecule sequencing reads (long reads) designed to assemble large and complex genomes. In the first step, algorithm is used to construct a disjointig assembly by creating an initial set of highly accurate but fragmented consensus sequences from the reads. These disjointigs are then used to build a repeat graph which represents all possible connections between the disjointigs, capturing the repetitive structures within the genome. Flye iteratively resolves these connections in the repeat graph, simplifying it to produce the final assembled sequence, allowing for the construction of accurate genomes even in the presence of high sequence variability and structural complexity.
 
       flye --pacbio-raw ~/GenomeAnalysis/data/DNA/PacBio/* --out-dir ~/GenomeAnalysis/analysis/03_Flye/ --threads 4
 
@@ -105,13 +123,16 @@ Based on [documentation](https://gensoft.pasteur.fr/docs/Flye/2.9/USAGE.html) [P
 With the used version there is guarantee that assembled sequences do not have gaps, as scaffolding was not performed by default. By default there was one iteration of polishing of created assembly. 
 
 The output directory contains several files, including the assembly graph and the final assembly sequences.
-- `assembly.fasta` assembled genome, contains contigs and possibly scaffolds.
-- `assembly_graph.{gfa|gv}` Represents connectivity of contigs with the assembled genome. It is a visual and data representation of how different reads are linked together base on overlaps found during the assembly process.
+- `assembly.fasta` : File containing assembled genome, contains contigs and possibly scaffolds.
+- `assembly_graph.{gfa|gv}` : Represents connectivity of contigs with the assembled genome. It is a visual and data representation of how different reads are linked together base on overlaps found during the assembly process.
 ![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/8b69790e-d520-4421-b4a8-5adc5cc63df8)
-- `assembly_info.txt` Provides additional information about contigs, it is tab-delimited table. Contains following columns length, coverage, circular, repetitive, multiplicity, alternative group and graph path.
-- `flye.log` Log files that detail each step's progress and computational resource usage, and among other things contains assembly statistics.
+
+
+
+- `assembly_info.txt` : Provides additional information about contigs, it is tab-delimited table. Contains following columns length, coverage, circular, repetitive, multiplicity, alternative group and graph path.
+- `flye.log` : Log files that detail each step's progress and computational resource usage, and among other things contains assembly statistics.
 ![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/b6a6baff-488d-440b-b3c4-3f7ec987b901)
-- `params.json` File that contains parameter values used during assembly. `min_overlap = 3000` This is a minimum overlap length for two reads to be considered overlapping. This parameter was chosen automatically. Higher the value the repeat graph is less tangled, but careful as higher value can lead to assembly gaps.
+- `params.json` : File that contains parameter values used during assembly. `min_overlap = 3000` This is a minimum overlap length for two reads to be considered overlapping. This parameter was chosen automatically. Higher the value the repeat graph is less tangled, but careful as higher value can lead to assembly gaps.
 
 
 Step 5. **[SPAdes](https://github.com/ablab/spades) Genome Assembler**
