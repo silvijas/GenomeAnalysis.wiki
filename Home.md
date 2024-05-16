@@ -485,6 +485,17 @@ Average RPKM score was calculated per condition and used for statistical t-test 
 P-value was then adjusted with FDR correction.
 Significant genes were initially obtained by filtering by p-values lower than 0.05. Prokka annotations were used to find the if significant genes were annotated.
 
+In this analysis 13 genes were found to be significant. Among them rpoN1, manZ_2 were also found by the researchers. EggNOG mapper was used in an attempt to annotate more genes that were found to be significantly important. But there was no difference in the results.   
+
+If a gene has negative fitness, this generally means that the disruption of this gene has led to a decrease in growth or survival rate compared to the control. The gene may be important for optimal growth or survival in the tested condition.
+
+In total, six genes were found to have negative fitness. Gene with a locus tag HDIIENPN_02795 has the highest negative fitness and the lowest p-values but neither Prokka nor EggNOG had annotated this gene. One of the further attempts to find annotation can be blasting this gene.
+
+[ResultsFolder](https://github.com/silvijas/GenomeAnalysis/tree/main/results/15_Tn_sign_genes) contains three files. 
+1. Analysis was done on the whole gene length and Pokka annotation
+2. Analysis was done on the first 90% gene length and Pokka annotation
+3. Analysis was done on the first 90% gene length and Pokka annotation + EggNOG
+
 
 ## Additional steps
 
