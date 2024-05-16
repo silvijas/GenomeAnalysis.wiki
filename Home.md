@@ -463,14 +463,16 @@ Step 13 & 14: Mapping of the TnSeq reads
 
 Identical steps from the step 10, mapping Tn-seq data on the reference genome in order to obtain read counts.
 
-Step 15: TnSeq
+Step 15: Tn-Seq
 
-
+Transposon sequencing is a high-throughput technique used to study genome-wide gene function and to identify essential genes in microbial genomes. The method involves the random insertion of a transposon into the DNA of a microbial population, creating a library of mutants with transposons inserted at different genomic locations. After subjecting these mutants to specific conditions or stresses, next-generation sequencing is used to determine the location and frequency of each transposon insertion. The abundance of insertions in specific genes or regions provides insights into which genes are essential for survival or contribute to specific phenotypes under the tested conditions, thus highlighting their functional importance.
 
 
 Data was normalized by two means : 
 1. by gene length 
 2. by total number of reads per sample
+
+
 
 
 
@@ -514,13 +516,36 @@ Results of BUSCO for Pilon and Spades, respectively.
  
 ## Plasmid identification
 
+Plasmids are extrachromosomal DNA molecules that can replicate independently of the bacterial chromosome because they have their own replicons. They are used as vectors in genetic engineering because of their ability to carry and express genes. 
+Plasmids are well-known vectors for antibiotic resistance genes. 
+
 Step 18 : [Plasmid Finder 2.1](https://cge.food.dtu.dk/services/PlasmidFinder/)
 
+PlasmidFinder is a bioinformatics tool designed to identify plasmids in bacterial genomes based on known plasmid sequences. It works by comparing DNA sequence data against a comprehensive database of plasmid replicon sequences to detect the presence of plasmids. By identifying specific plasmid types, PlasmidFinder assists in tracking the spread of antibiotic resistance genes and other plasmid-borne traits that are critical for bacterial survival and virulence.
+
+PlasmidFinder arguments : 
+- `Gram Positive` specifies that the analysis is targeted at identifying plasmid sequences in Gram-positive bacteria. 
+- `95% threshold for minimum % identity`  dictates that only sequences that match known plasmid sequences with at least 95% sequence identity will be considered as positive hits. This high threshold ensures that the identified plasmids are very similar to known sequences, reducing the likelihood of false positives and ensuring reliability in the identification process.
+- `60% minimum % coverage`  requires that at least 60% of the plasmid sequence from the database must be covered by the sequence in the sample for a match to be confirmed. This coverage threshold helps ensure that the identified plasmid is not just a small fragment but a substantial portion of the plasmid, increasing confidence in its presence and relevance in the bacterial genome.
+
+Based on the [results](https://github.com/silvijas/GenomeAnalysis/blob/main/results/18_Plasmid_identification/PlasmidFinder_gramPositive.tsv) contigs 3, 5, 7, 9 and 10 contain plasmids.
 
 ## Antibiotic resistance
 
-Step 19 :
+Step 19 : [ABRicate](https://github.com/tseemann/abricate)
 
+Abricate is a tool used to screen DNA sequences against multiple databases of known resistance genes or other gene markers. It functions by comparing nucleotide sequences in a given assembly against curated databases, using nucleotide sequence alignment tools like BLAST or minimap2. It reports matches based on percentage identity and coverage, providing insights into potential resistance genes present in the sample. 
+
+      ODir=~/GenomeAnalysis/analysis/19_Antibiotic_resistance
+      ASMB=~/GenomeAnalysis/analysis/04_Spades/contigs.fasta
+      abricate --db ncbi $ASMB > "${ODir}/abricate_output.tsv"
+
+From the identified sequences contig 4 was not identified as plasmid in the plasmid identification. Blast was performed to try to identify it is chromosome or plasmid.
+      blastn -db nt -query "${ODir}/contig_04.fasta" > "${ODir}/contig_04_blast.out"
+
+Arguments :
+- `--db ncbi` Specifies which database to use for the comparison, in this case, the NCBI database, which includes a comprehensive collection of known antibiotic resistance genes.
+- `$ASMB` Represents the variable holding the path to the assembly file(s) that will be analyzed.
 
 ## SNP
 
