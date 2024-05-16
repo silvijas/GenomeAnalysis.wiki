@@ -242,7 +242,7 @@ Spades:
 ![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/1ef58ccd-6ccf-4413-b72c-afa43d267671)
 
 Based on the metrics Spades assembly : 
-- has higher N50 value, indicating longer contiguous sequences in the assembly
+- has higher N50 value, indicating larger contiguous sequences in the assembly
 - has largest contig in the assembly
 - the number of misassemblies is slightly lower
 
@@ -304,7 +304,8 @@ Interpretation of the synteny plot :
 - Large red blocks that indicate that regions are highly conserved.
 - There is a lot of blue strips that indicate that inversion occurred.
 - As bacterial genome was assembled we are not concerned with with block of read strips that map beginning of one sequence to the ending of another, as it the relative position of bacterial genome.
-
+- There is a small part of the assembled genome that did not match to the reference genome which can be due to a lot of thing. For example, (1) assembly contains a novel genes that are absent in the reference genome which are potentially unique for the species, (2) structural variation occurred across large genomic region, which unable alignment, (3) it can be some kind of contamination. The region in question could be analysed further more to make informed conclusion about it.
+- Overall, conclusion can be made that synteny is preserved in considerable portion of the genome (both in direct and inverted orientation).
 
 
 ### Genome Annotation 
@@ -315,7 +316,7 @@ An annotation consist of series of features (such as genes, regulatory elements,
 
 Step 9: **[PROKKA](https://github.com/tseemann/prokka#invoking-prokka)** 
 
-A software tool for the rapid annotation of prokaryotic genomes.
+A software tool for the rapid annotation of prokaryotic genomes. It processes assembled genomic DNA sequences and predicts potential genes, assigning functional annotations such as gene names, protein products, and functional descriptions based on similarity to known proteins.
 
      ODir=~/GenomeAnalysis/analysis/09_Prokka
      ASM=~/GenomeAnalysis/analysis/04_Spades/contigs.fasta
@@ -343,52 +344,133 @@ Some of the output files :
 * `.txt` Statistics relating to the annotated features found.
 * `.tsv` Tab-separated file of all features : locus_tag, ftype, len_bp, gene, EC_number, COG, product
 
+Results : 
+organism: Enterococcus faecium E745 
+contigs: 36
+bases: 3148469
+CDS: 3068
+rRNA: 15
+tRNA: 59
+tmRNA: 1
+
+In the paper they have predicted 3095 coding sequences.
 
 
 ### Differential expression analysis between rich medium and heat-inactivated serum conditions
 
-In order to do expression analysis we need to map RNA-Seq data to assembled genome (final output file _sorted.bam), count the reads that map to each gene or feature in our annotated genome (with HTSeq) and then perform differential expression analysis (with DESeq2 in R).
+In order to do expression analysis we need to map RNA-Seq data to assembled genome (final output file _sorted.bam), count the reads that map to each gene or feature in our annotated genome (with HTSeq) and then perform differential expression analysis (with DESeq2 in R) on read counts in Serum and BHI environment.
 
 Step 10: **RNA reads mapping**  
 
 In order to align RNA-Seq data first step was to index the assembled genome.
 
 RNA-Seq data contained paired and single reads, I have used paired reads as I understood from the paper that it is what they used.
+The first step, using BWA MEM to map RNA reads to a DNA assembly, in order to locate where these RNA sequences originate in the genome. This alignment helps identify which parts of the genome are actively being transcribed into RNA.
+The second step, processing mapped reads in order to be ready for down-stream analysis.
+
 For every sample following functions were performed :
 
-     bwa mem -t 8 $ASMB $ILL1 $ILL2 > ${prefix}.sam
-     samtools view  ${prefix}.sam        -bo ${prefix}.bam
-     samtools sort  ${prefix}.bam        -o  ${prefix}_sorted.bam
-     samtools index ${prefix}_sorted.bam -o  ${prefix}_sorted.bai
+	bwa mem -t 8 $ASMB $ILL1 $ILL2 > ${prefix}.sam
+	samtools view  ${prefix}.sam        -bo ${prefix}.bam
+	samtools sort  ${prefix}.bam        -o  ${prefix}_sorted.bam
+	samtools index ${prefix}_sorted.bam -o  ${prefix}_sorted.bai
+
+	samtools flagstat ${prefix}_sorted.bam > ${prefix}_flagstat.txt
+	samtools idxstats ${prefix}_sorted.bam > ${prefix}_idxstats.txt
+
+In order to obtain statistic about how RNA reads are mapped to the assembled genome few additional steps are done : 
+	total_reads=$(grep -P 'in total' ${prefix}_flagstat.txt | grep -oP '\d+' | head -1)
+    	mapped_reads=$(grep -P 'mapped \(' ${prefix}_flagstat.txt | grep -oP '\d+' | head -1)
+ 	percentage=$(grep -P 'mapped \(' ${prefix}_flagstat.txt | head -1 | grep -oP '(?<=\()\d+\.\d+(?=%)')
+
+    	echo "$id,$mapped_reads,$total_reads,$percentage" >> "${ODir}/percentages.csv"
+
+From the percentages file we can see that a high mapping rate, which suggests that the assembly accurately represents the genetic material of the organism, covering most of the genomic regions that are actively transcribed into RNA. It is also suggesting that subsequent analyses using this RNA-seq data will be robust and informative.
+![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/c71ed2fe-df84-4034-bd59-cb483062ab04)
 
 
 Step 11: **[HTSeq](https://htseq.readthedocs.io/en/release_0.9.1/count.html#count) - Read count**
 
 In order to perform differential expression analysis task of counting aligned sequence reads on every feature from a list of genomic features (in this case annotation file is used `.gff`) needs to be done.
 
-     ANN=~/GenomeAnalysis/analysis/09_Prokka/spades_prokka_noSeq.gff
+htseq-count processes aligned RNA-Seq reads to count the overlaps between reads and the features of interest specified in an annotation file. It aligns each read to genomic features based on user-defined parameters (like feature type and ID) and then goes through these overlaps to quantify how many reads map to each feature, such as genes or exons. 
 
-For every `*_sorted.bam` file produced in the previous step following command was used to calculate number of reads per gene.
+As `htseq` works with `.gff` files that does not contain the contig sequences, it was removed with the following line.
 
-`[htseq-count](https://htseq.readthedocs.io/en/master/htseqcount.html) -t CDS -r pos -i ID $file $ANN > "${ODir}/${id}_readcount.txt"`
+     sed '/^##FASTA/Q' spades_prokka.gff > spades_prokka_noSeq.gff
+
+
+For every `*_sorted.bam` file produced in the previous step following command was used to calculate number of reads per gene. Folder tag was extracted from the name of the sample.
+
+	ODir=~/GenomeAnalysis/analysis/[11_Read_counts](https://github.com/silvijas/GenomeAnalysis/tree/main/results/11_Read_counts)
+	BAMs=~/GenomeAnalysis/analysis/10_RNA_mapping
+	ANN=~/GenomeAnalysis/analysis/09_Prokka/spades_prokka_noSeq.gff
+
+	## Function that assigns tag to file depending on a folder where it originated.
+	get_folder_tag(){
+		if [[ $1 == *"BH"* ]]; then
+			echo "BH"
+		elif [[ $1 == *"Serum"* ]]; then 
+			echo "Serum"
+		else 
+			echo "Error"
+		fi
+	}
+
+	htseq-count -t CDS -r pos -i ID $file -f bam -s no $ANN > "${ODir}/${folder_tag}_${id}_readcount.txt"
 
 Arguments : 
-- `t CDS` Third column of `.gff` file is a feature type. 
-- `r pos` `*_sorted.bam` files are sorted by alignment position.
-- `i ID`  Attribute column from `.gff` file.
+- `-t CDS` This specifies the type of feature to count in the GFF/GTF annotation file. CDS stands for "coding sequence," indicating that only reads mapping to coding sequences will be counted. 
+- `-r pos` Indicates that input files `*_sorted.bam` are sorted by alignment position.
+- `-i ID`  Sets the attribute in the GFF/GTF file to be used to identify the feature (gene, exon, etc.).
+- `-f bam`  Indicates the format of the input file.
+- `-s no` Specifies that the data are not strand-specific.
 
 Using paired-end reads is not the problem, as the script is designed to count "units of evidence" for gene expression, hence, even if both mates are mapping to the same gene they will be counted only once.
 
 
 Step 12: **[DESeq2](https://bioc.ism.ac.jp/packages/2.14/bioc/vignettes/DESeq2/inst/doc/beginner.pdf) - Expression analysis**
 
+By mapping RNA reads to the genome we are able to quantify gene expression levels by counting how many reads map to specific genes or regions, providing insights into the transcriptional activity under specific conditions or treatments.
+
+DESeq2 is a statistical package for analysing differential expression across different experimental conditions.   It works by taking normalized count data, which are derived from tools like htseq-count, as input. The core of DESeq2’s methodology is based on a model using negative binomial distribution to account for both the mean and variance associated with biological and technical variability in count data. The results are adjusted for multiple testing (using methods like the Benjamini-Hochberg procedure) to control the false discovery rate.
+
+In this case comparative analysis was done for two experimental conditions : human serum and BHI.
+DESeq2 starts by estimating size factors, which normalize for sequencing depth across samples, and then it calculates dispersion values, which measure how much a gene's expression varies across samples.
+
+As the [script](https://github.com/silvijas/GenomeAnalysis/blob/main/code/12_DESeq.r) is long I will explain few of the important steps/lines and discus heatmap of the most significantly expressed genes.
+
+A function is called on the dataset to perform normalization, dispersion estimation, and hypothesis testing regarding differential expression between conditions. This function adjusts for library size differences and tests for differential expression
+       dds <- DESeq(ddsHTSeq)
+
+When it comes to a filtering results in order to identify significantly differentially expressed genes I have used the same criteria from the paper adjusted p-valu < 0.001 and a log2 fold change in expression of >2 or <0.5 between cultures grown in BHI versus heat-inactivated serum). In the paper they reported 860 significant genes, and I have found 759.
+
+       sig001 <- subset(res, padj < 0.001 & (abs(log2FoldChange) > 2 | abs(log2FoldChange) < 0.5))
+
+Heat map of significantly expression levels for top 15 over expressed and top 15 under expressed genes.
+From the heat map we can clearly see that there is a difference in the expression level between the most significant genes.
+
+![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/01be4c18-e9a5-49a5-af9f-43b8ead4a6c6)
+
+Gene cluster with a role in purine biosynthesis (found in the paper, Fig. 2b) is also found.
+
+File [12_Differential_expression_sign30genes.csv](https://github.com/silvijas/GenomeAnalysis/blob/main/results/12_DESeq/12_Differential_expression_sign30genes.csv) contains annotations from Prokka for the most significant differentially expressed genes with additional column that states if the gene is found to be up or down regulated.
+
 
 ### Identify essential genes for growth in human serum based on the Tn-Seq data analysis.
 
-Step 13: TnSeq
+Step 13: Mapping of the TnSeq reads
+
+Identical steps from the step 10 just on another data.
+
+Step 14: TnSeq
 
 
 
+
+Data was normalized by two means : 
+1. by gene length 
+2. by total number of reads per sample
 
 
 
@@ -432,73 +514,30 @@ Results of BUSCO for Pilon and Spades, respectively.
 ![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/4164ab8a-6304-451d-8dbd-a2439b027d07)
 
 
+
+
+
+
+
+
+Step 22 : [EggNOG](http://eggnog-mapper.embl.de/)
+EggNOG annotates sequences based on the evolutionary orthology annotations provided by the EggNOG database. It maps sequences to EggNOG orthologous groups using a fast sequence similarity search and then transfers functional information from the closest matching sequences in the database. This includes annotations like gene names, protein functions, and pathway information, utilizing precomputed orthologous groups to streamline the process.
+
+Additional annotation was done for the genes that have been found to be significant.
+
+     ODir=~/GenomeAnalysis/analysis/22_EggNOG
+     ANN=~/GenomeAnalysis/analysis/09_Prokka/spades_prokka_noSeq.gff
+     F=~/GenomeAnalysis/code/sign_genes.fasta
+
+     emapper.py -i $F --output_dir $ODir --output eggnog -m diamond --cpu 8 --decorate_gff $ANN --override
+
+Primary difference between EggNOG-mapper and Prokka lies in their annotation sources and methodologies. While Prokka focuses on local alignment searches against a suite of custom databases to provide annotations primarily for bacterial and archaeal genomes, EggNOG-mapper uses a broader evolutionary approach, leveraging a vast database of orthologous groups covering many life forms for functional prediction.
+
+
+
+
+
+
 ## Biological interpretations
 
 ## Conclusion
-
-
-## Questions for higher grade
-### Reads quality control
-1. What is the structure of a FASTQ file? How is the quality of the data stored in the FASTQ files and how are paired reads identified?
-2. What is read preprocessing?
-3. What parameters are of interest when looking into read quality?
-4. How is the quality of your data?
-5. How important is read preprocessing for downstream analyses and why?
-6. What can generate the “fails” in FastQC that you observe in your data? Can these cause any problems during subsequent analyses?
-### Reads preprocessing
-7. How many reads have been discarded after trimming?
-8. How can this affect your future analyses and results?
-9. How is the quality of your data after trimming?
-10. What quality threshold did you choose for the leading/trailing/sliding window parameters, and why?
-### Genome and Metagenome Assembly
-11. What does it mean to assemble genomic reads and what should the output be?
-12. What information can you get from the plots and reports given by the assembler (if you get any)?
-13. What intermediate steps generate informative output about the assembly?
-14. How many contigs do you expect? How many do you obtain?
-15. What are “contigs”, “unitigs” and “scaffolds”?
-16. What are the k-mers? What are the problems and benefits of choosing a small or a large k-mer?
-17. Some assemblers can include a read-correction step before doing the assembly. What is this step doing?
-18. Do you expect the same result between different assemblers, for the same data?
-19. What does it mean that coverage of a genome is 98% at depth of 40X?
-20. Would you expect to see other letters than A, T, G, C in the DNA sequence of an assembly? If so, what would they mean?
-### Assembly evaluation
-21. What are the measures that we can use to summarize the quality of an assembly? Name and explain at least three.
-22. How does your assembly compare with the reference assembly? What could have caused the differences?
-23. Why do you think your assembly is better/worse than the public one?
-### Annotation
-29. What is the difference between structural and functional annotation?
-30. What types of features are detected by the software? Would you trust the
-prediction of some features over others and why?
-31. How many features of each kind are detected in your contigs? Do you detect
-the same number of features as the authors? How do they differ?
-32. Why is it more difficult to do the functional annotation in eukaryotic genomes?
-33. How many genes are annotated as ‘hypothetical protein’? Why is that so?
-How would you tackle that problem?
-34. How can you evaluate the quality of the obtained functional annotation?
-### Mapping
-39. What are SAM files and what information can we find in them? How are BAM
-files different from SAM files and why do we always want to have BAM instead of SAM files?
-40. What percentage of your reads map back to your contigs? Why do you think that is?
-41. What can cause mRNA reads not to map properly to genes in the chromosome? Do you expect this to differ between prokaryotic and eukaryotic projects?
-42. Why can there be reads that don’t align to genes? How does that relate to the type of sequencing data you are mapping?
-43. What do you interpret from your read coverage differences across the genome?
-44. Do you see big differences between replicates?
-#### (Optional for all papers, questions 45-48) Post-mapping analyses
-45. What are VCF files and what information can we find in them? How are BCF files different from VCF files?
-46. Why is filtering important for variant calling? What parameters can we use to filter out low quality variants and what are they?
-47. How many SNPs and INDELs do you get?
-a. What is the quality of those variants?
-b. How are the variants distributed along the genome?
-48. What is the difference between the variant quality, the mapping quality and the fastq quality?
-### Read counting
-49. In the metagenomics project, the data doesn’t offer enough statistical power for a differential expression analysis. Why not? What can you still tell from the data only from the read counts?
-50. What is the distribution of the counts per gene (plot a histogram of read counts per gene)? Are most genes expressed? How many counts would indicate that a gene is expressed?
-### Expression analyses
-51. If your expression results differ from those in the published article, why could it be?
-52. How do the different samples and replicates cluster together?
-53. What effect and implications does the p-value selection have on the expression results?
-54. What is the q-value and how does it differ from the p-value? Which one should you use to determine if the result is statistically significant?
-55. How did you sort your differential expression results? Why?
-56. Do you need a normalization step? What would you normalize against? Does DESeq do it?
-57. What  would you do to increase the statistical power of your expression analysis
-
