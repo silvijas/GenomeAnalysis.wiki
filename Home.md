@@ -476,6 +476,7 @@ Transposon sequencing is a high-throughput technique used to study genome-wide g
 Transposon sequencing (Tn-Seq) data is used to determine genes essential genes for growth in human serum. Fitness is a measure of how essential is a gene for a growth in a given environment (in this case human serum).
 
 If insertion happens to the final 10% of a gene it is unlikely that it will inactivate gene function. Hence, modification was done on the length of the genes, they are shorted for 10% from the end.
+
     awk '{$5=$5-int(($5-$4+1)*0.1); print $0}' spades_prokka_noSeq.gff > spades_prokka_noSeq_90perc.gff
 
 In the the paper they decided to compare heat-inactivated serum to BHI due to their findings that only minor differences were seen between significant genes in heat-activated and heat-inactivted human serum. In-vitro experiments are more reproducible in heat-inactivated serum.
@@ -605,8 +606,8 @@ If one of these conditions is true the variant will be labeled as low quality.
 
 The last step was to calculate number of SNPs per sample.
 
- `count=$(awk ' == "PASS"' ${prefix}_variants_filtered.vcf | wc -l)`
-        `echo -e "$id\t$count" >> "$OFile"`
+    count=$(awk ' == "PASS"' ${prefix}_variants_filtered.vcf | wc -l)
+    echo -e "$id\t$count" >> "$OFile"
 
 Results that we see in the picture below biologically make sense as two samples are close relatives and another is a very distant species.
 ![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/86f5dc24-4409-4b37-8fdb-f36740b074d1)
