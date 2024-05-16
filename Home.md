@@ -539,7 +539,7 @@ Results of BUSCO for Pilon and Spades, respectively.
 Both assemblies have really good metrics.
 
  
-## Plasmid identification
+### Plasmid identification
 
 Plasmids are extrachromosomal DNA molecules that can replicate independently of the bacterial chromosome because they have their own replicons. They are used as vectors in genetic engineering because of their ability to carry and express genes. 
 Plasmids are well-known vectors for antibiotic resistance genes. 
@@ -555,7 +555,7 @@ PlasmidFinder arguments :
 
 Based on the [results](https://github.com/silvijas/GenomeAnalysis/blob/main/results/18_Plasmid_identification/PlasmidFinder_gramPositive.tsv) contigs 3, 5, 7, 9 and 10 contain plasmids.
 
-## Antibiotic resistance
+### Antibiotic resistance
 
 Step 19 : [ABRicate](https://github.com/tseemann/abricate)
 
@@ -573,7 +573,7 @@ Arguments :
 - `--db ncbi` Specifies which database to use for the comparison, in this case, the NCBI database, which includes a comprehensive collection of known antibiotic resistance genes.
 - `$ASMB` Represents the variable holding the path to the assembly file(s) that will be analyzed.
 
-## SNP
+### SNP
 
 SNP analysis, or single nucleotide polymorphism analysis, is conducted to identify genetic variations among individuals that involve changes to a single nucleotide. This type of analysis is crucial for understanding genetic diversity within populations, which can influence traits, disease susceptibility, and drug responses.
 In evolutionary biology and conservation genetics, SNP analysis provides insights into evolutionary relationships, population structure, and adaptive traits, aiding in the management and conservation of species
