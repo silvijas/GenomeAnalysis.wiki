@@ -468,12 +468,17 @@ Step 15: Tn-Seq
 Transposon sequencing is a high-throughput technique used to study genome-wide gene function and to identify essential genes in microbial genomes. The method involves the random insertion of a transposon into the DNA of a microbial population, creating a library of mutants with transposons inserted at different genomic locations. After subjecting these mutants to specific conditions or stresses, next-generation sequencing is used to determine the location and frequency of each transposon insertion. The abundance of insertions in specific genes or regions provides insights into which genes are essential for survival or contribute to specific phenotypes under the tested conditions, thus highlighting their functional importance.
 
 
-Data was normalized by two means : 
-1. by gene length 
-2. by total number of reads per sample
+
+Transposon sequencing (Tn-Seq) data is used to determine genes essential genes for growth in human serum. Fitness is a measure of how essential is a gene for a growth in a given environment (in this case human serum).
+
+If insertion happens to the final 10% of a gene it is unlikely that it will inactivate gene function. Hence, modification was done on the length of the genes, they are shorted for 10% from the end.
+    awk '{$5=$5-int(($5-$4+1)*0.1); print $0}' spades_prokka_noSeq.gff > spades_prokka_noSeq_90perc.gff
 
 
-
+Normalization was performed in two steps : 
+1. by gene length (to compensate for the fact that short genes will have less reads mapped to them)
+2. by total number of reads per sample (to compensate for non-equal amount of sampling) 
+Bu multiplying by a milion we obtained the Score RPKM = (number of reads mapped to a gene × 10^6) / (total mapped input reads in the sample x gene length in kbp).
 
 
 
@@ -561,6 +566,8 @@ Step 21 :
 ## Some more
 
 Step 17 : Mapping RNA reads
+
+In the beginning of the working on differential expression analysis results showed a bit more than 2000 differentially expressed gene. As this result was unexpected due to the fact that there is a bit more than 30000 genes in total. Analysis of the .bam files was done to inspect if something maybe went wrong. 
 
 Step 22 : [EggNOG](http://eggnog-mapper.embl.de/)
 EggNOG annotates sequences based on the evolutionary orthology annotations provided by the EggNOG database. It maps sequences to EggNOG orthologous groups using a fast sequence similarity search and then transfers functional information from the closest matching sequences in the database. This includes annotations like gene names, protein functions, and pathway information, utilizing precomputed orthologous groups to streamline the process.
