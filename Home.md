@@ -459,11 +459,11 @@ File [12_Differential_expression_sign30genes.csv](https://github.com/silvijas/Ge
 
 ### Identify essential genes for growth in human serum based on the Tn-Seq data analysis.
 
-Step 13: Mapping of the TnSeq reads
+Step 13 & 14: Mapping of the TnSeq reads
 
-Identical steps from the step 10 just on another data.
+Identical steps from the step 10, mapping Tn-seq data on the reference genome in order to obtain read counts.
 
-Step 14: TnSeq
+Step 15: TnSeq
 
 
 
@@ -476,9 +476,7 @@ Data was normalized by two means :
 
 
 
-### Additional steps
-
-#### Genome evaluation with BUSCO
+## Additional steps
 
 Both genome assembly were additionally evaluated with tool BUSCO.
 
@@ -513,12 +511,31 @@ Results of BUSCO for Pilon and Spades, respectively.
 ![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/450ef8ce-daaa-4cb3-a392-08e268026ace)
 ![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/4164ab8a-6304-451d-8dbd-a2439b027d07)
 
+ 
+## Plasmid identification
+
+Step 18 : [Plasmid Finder 2.1](https://cge.food.dtu.dk/services/PlasmidFinder/)
 
 
+## Antibiotic resistance
+
+Step 19 :
 
 
+## SNP
+
+SNP analysis, or single nucleotide polymorphism analysis, is conducted to identify genetic variations among individuals that involve changes to a single nucleotide. This type of analysis is crucial for understanding genetic diversity within populations, which can influence traits, disease susceptibility, and drug responses.
+In evolutionary biology and conservation genetics, SNP analysis provides insights into evolutionary relationships, population structure, and adaptive traits, aiding in the management and conservation of species
+
+Step 20 : Quality control
+We were given data from additional 5 species to perform SNP analysis with our species.
+
+Step 21 : 
 
 
+## Some more
+
+Step 17 : Mapping RNA reads
 
 Step 22 : [EggNOG](http://eggnog-mapper.embl.de/)
 EggNOG annotates sequences based on the evolutionary orthology annotations provided by the EggNOG database. It maps sequences to EggNOG orthologous groups using a fast sequence similarity search and then transfers functional information from the closest matching sequences in the database. This includes annotations like gene names, protein functions, and pathway information, utilizing precomputed orthologous groups to streamline the process.
@@ -532,12 +549,3 @@ Additional annotation was done for the genes that have been found to be signific
      emapper.py -i $F --output_dir $ODir --output eggnog -m diamond --cpu 8 --decorate_gff $ANN --override
 
 Primary difference between EggNOG-mapper and Prokka lies in their annotation sources and methodologies. While Prokka focuses on local alignment searches against a suite of custom databases to provide annotations primarily for bacterial and archaeal genomes, EggNOG-mapper uses a broader evolutionary approach, leveraging a vast database of orthologous groups covering many life forms for functional prediction.
-
-
-
-
-
-
-## Biological interpretations
-
-## Conclusion
