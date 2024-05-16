@@ -585,15 +585,15 @@ Step 21 :
 
 PICARD toolkit is used to identify and mark duplicate reads in the sorted BAM files. The duplicates are marked but not removed, which is useful for downstream analysis that may need to assess duplicate impact. The metrics or statistics about the duplicates are saved in txt files.
 
-        `java -jar $PICARD MarkDuplicates I=${prefix}_sort.bam O=${prefix}_sort_dupl.bam M=${prefix}_dupl_metrics.txt REMOVE_DUPLICATES=false`
+       java -jar $PICARD MarkDuplicates I=${prefix}_sort.bam O=${prefix}_sort_dupl.bam M=${prefix}_dupl_metrics.txt REMOVE_DUPLICATES=false
 
 Files are indexed for faster execution of down stream analysis.
 
-        `samtools index ${prefix}_sort_dupl.bam -o  ${prefix}_sort_dupl.bai`
+    samtools index ${prefix}_sort_dupl.bam -o  ${prefix}_sort_dupl.bai
 
 Variant calling using bcftools, our assembly is used as a reference genome.
 
-       ` bcftools mpileup -Ou -f $REF ${prefix}_sort_dupl.bam | bcftools call -mv -Ov -o ${prefix}_variants.vcf`
+       bcftools mpileup -Ou -f $REF ${prefix}_sort_dupl.bam | bcftools call -mv -Ov -o ${prefix}_variants.vcf
 
 Variant files were filtered based on a couple of criteria:
 - `QUAL<30 ` quality score less than 30
