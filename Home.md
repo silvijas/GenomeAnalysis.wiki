@@ -290,7 +290,8 @@ Columns of output file :
   12.  `bitscore`  [bit score](https://www.metagenomics.wiki/tools/blast/evalue)
 If necessary output columns can be [defined](https://www.metagenomics.wiki/tools/blast/blastn-output-format-6) also.
 
-** Visualization of synteny ** 
+**Visualization of synteny** 
+
 Artemis Comparison Tool = [ACT](https://sanger-pathogens.github.io/Artemis/ACT/) is a tool that visually compare genome sequences and identify regions of similarity and differences. 
 Synteny plot where assembled genome was compared to the reference genome : 
 ![Screenshot 2024-05-15 170944](https://github.com/silvijas/GenomeAnalysis/assets/44141221/1a5ecc67-5d02-401a-85a6-3eda18167b20)
@@ -379,8 +380,11 @@ For every sample following functions were performed :
 	samtools idxstats ${prefix}_sorted.bam > ${prefix}_idxstats.txt
 
 In order to obtain statistic about how RNA reads are mapped to the assembled genome few additional steps are done : 
+
 	total_reads=$(grep -P 'in total' ${prefix}_flagstat.txt | grep -oP '\d+' | head -1)
+
     	mapped_reads=$(grep -P 'mapped \(' ${prefix}_flagstat.txt | grep -oP '\d+' | head -1)
+
  	percentage=$(grep -P 'mapped \(' ${prefix}_flagstat.txt | head -1 | grep -oP '(?<=\()\d+\.\d+(?=%)')
 
     	echo "$id,$mapped_reads,$total_reads,$percentage" >> "${ODir}/percentages.csv"
@@ -532,6 +536,8 @@ Results of BUSCO for Pilon and Spades, respectively.
 ![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/450ef8ce-daaa-4cb3-a392-08e268026ace)
 ![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/4164ab8a-6304-451d-8dbd-a2439b027d07)
 
+Both assemblies have really good metrics.
+
  
 ## Plasmid identification
 
@@ -560,6 +566,7 @@ Abricate is a tool used to screen DNA sequences against multiple databases of kn
       abricate --db ncbi $ASMB > "${ODir}/abricate_output.tsv"
 
 From the identified sequences contig 4 was not identified as plasmid in the plasmid identification. Blast was performed to try to identify it is chromosome or plasmid.
+
       blastn -db nt -query "${ODir}/contig_04.fasta" > "${ODir}/contig_04_blast.out"
 
 Arguments :
@@ -572,9 +579,37 @@ SNP analysis, or single nucleotide polymorphism analysis, is conducted to identi
 In evolutionary biology and conservation genetics, SNP analysis provides insights into evolutionary relationships, population structure, and adaptive traits, aiding in the management and conservation of species
 
 Step 20 : Quality control
-We were given data from additional 5 species to perform SNP analysis with our species.
-
+We were given data from additional 5 species to perform SNP analysis.
 Step 21 : 
+
+PICARD toolkit is used to identify and mark duplicate reads in the sorted BAM files. The duplicates are marked but not removed, which is useful for downstream analysis that may need to assess duplicate impact. The metrics or statistics about the duplicates are saved in txt files.
+
+        `java -jar $PICARD MarkDuplicates I=${prefix}_sort.bam O=${prefix}_sort_dupl.bam M=${prefix}_dupl_metrics.txt REMOVE_DUPLICATES=false`
+
+Files are indexed for faster execution of down stream analysis.
+
+        `samtools index ${prefix}_sort_dupl.bam -o  ${prefix}_sort_dupl.bai`
+
+Variant calling using bcftools, our assembly is used as a reference genome.
+
+       ` bcftools mpileup -Ou -f $REF ${prefix}_sort_dupl.bam | bcftools call -mv -Ov -o ${prefix}_variants.vcf`
+
+Variant files were filtered based on a couple of criteria:
+- `QUAL<30 ` quality score less than 30
+- `DP<10` depth less than 10
+- `MQ<30` mapping quality less than 30
+If one of these conditions is true the variant will be labeled as low quality.
+
+`bcftools filter -s LOWQUAL -e 'QUAL<30 || DP<10 || MQ<30' -m '+' -O v -o ${prefix}_variants_filtered.vcf ${prefix}_variants.vcf`
+
+
+The last step was to calculate number of SNPs per sample.
+
+ `count=$(awk ' == "PASS"' ${prefix}_variants_filtered.vcf | wc -l)`
+        `echo -e "$id\t$count" >> "$OFile"`
+
+Results that we see in the picture below biologically make sense as two samples are close relatives and another is a very distant species.
+![image](https://github.com/silvijas/GenomeAnalysis/assets/44141221/86f5dc24-4409-4b37-8fdb-f36740b074d1)
 
 
 ## Some more
