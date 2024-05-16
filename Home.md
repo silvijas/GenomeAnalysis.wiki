@@ -474,13 +474,16 @@ Transposon sequencing (Tn-Seq) data is used to determine genes essential genes f
 If insertion happens to the final 10% of a gene it is unlikely that it will inactivate gene function. Hence, modification was done on the length of the genes, they are shorted for 10% from the end.
     awk '{$5=$5-int(($5-$4+1)*0.1); print $0}' spades_prokka_noSeq.gff > spades_prokka_noSeq_90perc.gff
 
+In the the paper they decided to compare heat-inactivated serum to BHI due to their findings that only minor differences were seen between significant genes in heat-activated and heat-inactivted human serum. In-vitro experiments are more reproducible in heat-inactivated serum.
 
 Normalization was performed in two steps : 
 1. by gene length (to compensate for the fact that short genes will have less reads mapped to them)
 2. by total number of reads per sample (to compensate for non-equal amount of sampling) 
 Bu multiplying by a milion we obtained the Score RPKM = (number of reads mapped to a gene × 10^6) / (total mapped input reads in the sample x gene length in kbp).
 
-
+Average RPKM score was calculated per condition and used for statistical t-test and calculating fitness.
+P-value was then adjusted with FDR correction.
+Significant genes were initially obtained by filtering by p-values lower than 0.05. Prokka annotations were used to find the if significant genes were annotated.
 
 
 ## Additional steps
